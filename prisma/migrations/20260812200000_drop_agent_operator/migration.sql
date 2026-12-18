@@ -1,0 +1,11 @@
+-- Identity cleanup, final step — the stand-in person goes.
+--
+-- Agent.operator pointed at a User, which is why 207 shadow rows existed: minting an agent had
+-- to invent someone to be responsible. house_id carries that link honestly and has been the only
+-- thing read since it was backfilled; the column has been nullable and unread since, and every
+-- agent on both instances is housed.
+--
+-- Brought forward from the planned soak week deliberately: the DECOSTUME Phase 2 clock has not
+-- started (prod does not dual-write yet), and churn is cheap before a freeze and expensive during
+-- one. This is the last of it.
+ALTER TABLE "Agent" DROP COLUMN "operator";

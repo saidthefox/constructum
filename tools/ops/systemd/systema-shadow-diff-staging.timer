@@ -1,0 +1,11 @@
+[Unit]
+Description=Run daily staging Systema shadow parity diagnostic
+
+[Timer]
+OnCalendar=*-*-* 05:25:00 UTC
+RandomizedDelaySec=4min
+Persistent=true
+Unit=systema-shadow-diff@staging.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Replicate verified Systema record generations
+
+[Timer]
+OnBootSec=12min
+OnUnitInactiveSec=25min
+AccuracySec=1min
+Persistent=true
+Unit=systema-replication.service
+
+[Install]
+WantedBy=timers.target

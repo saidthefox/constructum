@@ -1,0 +1,39 @@
+[Unit]
+Description=Replicate verified immutable Systema record generations
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-replicator
+Group=systema-replicator
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/replication
+Environment=SYSTEMA_REPLICATION_LEDGER=/var/backups/systema/status/replication/replication.log
+LoadCredential=replica-key:/etc/systema/credentials/replication/replica-key
+LoadCredential=replica-known-hosts:/etc/systema/credentials/replication/replica-known-hosts
+ExecStart=/usr/local/libexec/systema-release-exec replicate-log.sh --tier production
+TimeoutStartSec=30min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/prod
+ReadWritePaths=/var/lib/systema/scratch/replica /var/backups/systema/status/replication
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

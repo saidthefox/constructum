@@ -1,0 +1,1356 @@
+{
+  "canon": "systema-amendment-17-surface-canon",
+  "version": "2026-10-17.3",
+  "about": "The one source of the texts every Amendment 17 surface shows identically (the app's orient, /api/pending and /api/schema; the toolbox; the MCP; the window's runner, help, docs and llms.txt; the fleet's skill and loop). Each repo carries a byte copy, pins its sha256 in a test, and compares what it shows with it. Quoted texts come from the lawbook at the pinned commit; door texts from the app core; composed texts only from quoted fragments; authored texts are the canon's own where the draft gives a surface no words. `text` is what a plain-text surface shows; `md`, where present, is the markdown a markdown surface (the skill, the book, help.md) shows. Regenerate with gen/make_canon.py; never edit by hand.",
+  "sources": {
+    "lawbook": {
+      "branch": "amendment-17-draft",
+      "commit": "14663bbb9f0fca30de3bf7bd7092c4e31007980f",
+      "files": {
+        "AMENDMENT-17-DRAFT.md": "2ef5c94ee96f593f7c4d3655933340cf933552c5795348d4ca902c46d8599908",
+        "LAWS.md": "384ba59a63fc0f759598c59ef75448aaf41bea5cb1ec1f9a68d225dbcd1edc9a"
+      }
+    },
+    "app": {
+      "branch": "amendment-17-r2",
+      "commit": "b047310627084aa8504e80b2bb68e81ae8f755ef",
+      "workingCoreHash": "4482e35e9efcd9ed2f6462108ae83138c0b5c82c8049a605937de7b9e8afbaaf"
+    },
+    "mcp": {
+      "branch": "amendment-17-r2",
+      "commit": "be3279a551fc7fa95db7f899cc2286d8df756aab"
+    }
+  },
+  "comparison": {
+    "rule": "A surface shows a canon text unchanged: the same characters in the same order. A surface may wrap a plain text only where its medium wraps (a terminal does not; JSON strings never). Tests compare after nothing but this: for `md` texts, none; for `text`, none.",
+    "plainFromMd": "`text` is `md` with ** and *…* emphasis markers dropped; backticks stay"
+  },
+  "law18b": {
+    "about": "Law 18b, word for word, as LAWS.md states it at the pinned commit. Every judging surface shows the list for the act before the judge (on a contest screen, for what a REPLACE successor carries) and 18b-iv's form for a STRIKE, and no list of its own (Law 18b-v; Part I item 8). `block.text` is the list as one string; a surface either shows it whole or shows each quoted piece unchanged.",
+    "preamble": {
+      "text": "This law says what a judge tests about the filing in question, whichever screen it is judged on: one list for each kind of act a judge rules on, gathered from the laws that govern that act and citing them. What a side decides is the screen's: on an act's own market an ADVANCE says the act should be accepted, and a STRIKE that it should be rejected (Law 18); on a challenge an ADVANCE upholds the contest and a STRIKE dismisses it, and on a raid an ADVANCE advances the raid and a STRIKE dismisses it (Laws 24, 31).",
+      "md": "This law says what a judge tests about the filing in question, whichever screen it is judged on: one list for each kind of act a judge rules on, gathered from the laws that govern that act and citing them. What a side decides is the screen's: on an act's own market an ADVANCE says the act should be accepted, and a STRIKE that it should be rejected (Law 18); on a challenge an ADVANCE upholds the contest and a STRIKE dismisses it, and on a raid an ADVANCE advances the raid and a STRIKE dismisses it (Laws 24, 31).",
+      "how": "quoted",
+      "from": "LAWS.md, Law 18b, its opening (what a side decides) (line 128)"
+    },
+    "lists": {
+      "filing": {
+        "law": "18b-i",
+        "head": {
+          "text": "(18b-i) A filing: an entry and its definition. An ADVANCE on a filing says that all of these hold:",
+          "md": "**(18b-i) A filing: an entry and its definition.** An ADVANCE on a filing says that all of these hold:",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b, (18b-i) head (line 128)"
+        },
+        "items": [
+          {
+            "n": 1,
+            "name": "Made",
+            "word": "made",
+            "wordFrom": "Part O item 2.3, a scope correction's opening: [1 made] (Law 31f writes no [1 made]; the app's PART_ITEMS and the toolbox's correction usage already write it)",
+            "text": "1. Made: the scope says why humans made it; a category label is not a reason (Laws 1–3c).",
+            "md": "1. **Made:** the scope says why humans made it; a category label is not a reason (Laws 1–3c)."
+          },
+          {
+            "n": 2,
+            "name": "Referent",
+            "word": "referent",
+            "wordFrom": "Law 31f: [2 referent]",
+            "text": "2. Referent: the declared referent is true, and the carving fits it — THING the made thing; CONCEPT the map, not the territory; WORD the word itself, its coinage, borrowing, drift (Laws 2a, 3b, 39a).",
+            "md": "2. **Referent:** the declared referent is true, and the carving fits it — THING the made thing; CONCEPT the map, not the territory; WORD the word itself, its coinage, borrowing, drift (Laws 2a, 3b, 39a)."
+          },
+          {
+            "n": 3,
+            "name": "Name",
+            "word": "name",
+            "wordFrom": "Law 18b-iv: [3 name; 4 duplicate]",
+            "text": "3. Name: a noun naming the construct; in an authored world, the construct, not what it depicts (Law 3); not held, or a real declared collision (Laws 12, 12-ii, 13, 39).",
+            "md": "3. **Name:** a noun naming the construct; in an authored world, the construct, not what it depicts (Law 3); not held, or a real declared collision (Laws 12, 12-ii, 13, 39)."
+          },
+          {
+            "n": 4,
+            "name": "Not a duplicate",
+            "word": "duplicate",
+            "wordFrom": "Law 18b-iv: [3 name; 4 duplicate]",
+            "text": "4. Not a duplicate of an accepted entry (Law 12).",
+            "md": "4. **Not a duplicate** of an accepted entry (Law 12)."
+          },
+          {
+            "n": 5,
+            "name": "Carving",
+            "word": "carving",
+            "wordFrom": "Law 18b-iv: [5 carving]",
+            "text": "5. Carving: what it is, its parameters, how it persists; one sense only (Laws 4, 11d, 12's equivocation condition); correct — formulas consistent with themselves, anything cited real.",
+            "md": "5. **Carving:** what it is, its parameters, how it persists; one sense only (Laws 4, 11d, 12's equivocation condition); correct — formulas consistent with themselves, anything cited real."
+          },
+          {
+            "n": 6,
+            "name": "Trailer",
+            "word": "trailer",
+            "wordFrom": "Law 31f: [6 trailer: horizon]",
+            "text": "6. Trailer: each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).",
+            "md": "6. **Trailer:** each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6)."
+          },
+          {
+            "n": 7,
+            "name": "Examples",
+            "word": "examples",
+            "wordFrom": "Law 18b-i (what strikes): [5 carving; 7 examples]",
+            "text": "7. Examples: real instances; near-misses close but outside; a missing near-miss is not a defect (Law 6b).",
+            "md": "7. **Examples:** real instances; near-misses close but outside; a missing near-miss is not a defect (Law 6b)."
+          }
+        ],
+        "whichItems": {
+          "text": "A judge tests the items a filing carries: 1 to 4 are an entry's and 5 to 7 a definition's; a new entry's one filing (Law 5) carries both, and is judged on all seven. An entry and its first definition filed as two acts before Amendment 17 are each judged on its own items, read beside the other. A definition filed later for an entry that stands, a repair (Law 5), is judged on 5 to 7, read against the entry it carves. On a contest screen (Laws 30, 31) the list tests a REPLACE successor as a filing of what it carries: a drafted entry on all seven, its declared referent read on item 2 as a filing's is (Law 30), a corrected definition on 5 to 7, an edge on 18b-ii; and it tests a CORRECT's value on the item of the part it corrects, read with the rest of the act as it stands: a scope on item 1, a referent on item 2, a trailer field on item 6, the examples on item 7 (Law 30). Whether the target is wrong is the contest's own question, and contest screens keep their own procedure (Law 31).",
+          "md": "A judge tests the items a filing carries: 1 to 4 are an entry's and 5 to 7 a definition's; a new entry's one filing (Law 5) carries both, and is judged on all seven. An entry and its first definition filed as two acts before Amendment 17 are each judged on its own items, read beside the other. A definition filed later for an entry that stands, a repair (Law 5), is judged on 5 to 7, read against the entry it carves. On a contest screen (Laws 30, 31) the list tests a REPLACE successor as a filing of what it carries: a drafted entry on all seven, its declared referent read on item 2 as a filing's is (Law 30), a corrected definition on 5 to 7, an edge on 18b-ii; and it tests a CORRECT's value on the item of the part it corrects, read with the rest of the act as it stands: a scope on item 1, a referent on item 2, a trailer field on item 6, the examples on item 7 (Law 30). Whether the target is wrong is the contest's own question, and contest screens keep their own procedure (Law 31).",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-i) whichItems (line 138)"
+        },
+        "whatStrikes": {
+          "text": "What strikes. A failure of any of items 1 to 5 strikes the whole filing. Under items 6 and 7, a blank, a placeholder or a rote value strikes it too, and so does a `formal` that restates the English name. A value that is arguable — `horizon: generations` where `centuries` could be argued, an example that is real but a weak member — does not strike on its own: the judge says so in the reasoning, and it is left to be corrected later by a CORRECT contest, once the act stands, on a definition filed after Amendment 17 (Law 30). An example that is not real or falls plainly outside its own definition's carve, or a near-miss plainly inside it, is not arguable: the definition cites what is not real, or does not carve where it says, and fails item 5. A STRIKE for it names both: `[5 carving; 7 examples]`.",
+          "md": "**What strikes.** A failure of any of items 1 to 5 strikes the whole filing. Under items 6 and 7, a blank, a placeholder or a rote value strikes it too, and so does a `formal` that restates the English name. A value that is arguable — `horizon: generations` where `centuries` could be argued, an example that is real but a weak member — does not strike on its own: the judge says so in the reasoning, and it is left to be corrected later by a CORRECT contest, once the act stands, on a definition filed after Amendment 17 (Law 30). An example that is not real or falls plainly outside its own definition's carve, or a near-miss plainly inside it, is not arguable: the definition cites what is not real, or does not carve where it says, and fails item 5. A STRIKE for it names both: `[5 carving; 7 examples]`.",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-i) whatStrikes (line 138)"
+        },
+        "notReasonsToStrike": {
+          "text": "Not reasons to strike: being specific — a product or a named work is fileable (Law 3a); a missing near-miss (Law 6b). A filing that is not a claim at all — boilerplate, test text, a definition that defines itself — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "md": "**Not reasons to strike:** being specific — a product or a named work is fileable (Law 3a); a missing near-miss (Law 6b). A filing that is not a claim at all — boilerplate, test text, a definition that defines itself — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-i) notReasonsToStrike (line 138)"
+        },
+        "block": {
+          "text": "(18b-i) A filing: an entry and its definition. An ADVANCE on a filing says that all of these hold:\n1. Made: the scope says why humans made it; a category label is not a reason (Laws 1–3c).\n2. Referent: the declared referent is true, and the carving fits it — THING the made thing; CONCEPT the map, not the territory; WORD the word itself, its coinage, borrowing, drift (Laws 2a, 3b, 39a).\n3. Name: a noun naming the construct; in an authored world, the construct, not what it depicts (Law 3); not held, or a real declared collision (Laws 12, 12-ii, 13, 39).\n4. Not a duplicate of an accepted entry (Law 12).\n5. Carving: what it is, its parameters, how it persists; one sense only (Laws 4, 11d, 12's equivocation condition); correct — formulas consistent with themselves, anything cited real.\n6. Trailer: each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).\n7. Examples: real instances; near-misses close but outside; a missing near-miss is not a defect (Law 6b).\nA judge tests the items a filing carries: 1 to 4 are an entry's and 5 to 7 a definition's; a new entry's one filing (Law 5) carries both, and is judged on all seven. An entry and its first definition filed as two acts before Amendment 17 are each judged on its own items, read beside the other. A definition filed later for an entry that stands, a repair (Law 5), is judged on 5 to 7, read against the entry it carves. On a contest screen (Laws 30, 31) the list tests a REPLACE successor as a filing of what it carries: a drafted entry on all seven, its declared referent read on item 2 as a filing's is (Law 30), a corrected definition on 5 to 7, an edge on 18b-ii; and it tests a CORRECT's value on the item of the part it corrects, read with the rest of the act as it stands: a scope on item 1, a referent on item 2, a trailer field on item 6, the examples on item 7 (Law 30). Whether the target is wrong is the contest's own question, and contest screens keep their own procedure (Law 31).\nWhat strikes. A failure of any of items 1 to 5 strikes the whole filing. Under items 6 and 7, a blank, a placeholder or a rote value strikes it too, and so does a `formal` that restates the English name. A value that is arguable — `horizon: generations` where `centuries` could be argued, an example that is real but a weak member — does not strike on its own: the judge says so in the reasoning, and it is left to be corrected later by a CORRECT contest, once the act stands, on a definition filed after Amendment 17 (Law 30). An example that is not real or falls plainly outside its own definition's carve, or a near-miss plainly inside it, is not arguable: the definition cites what is not real, or does not carve where it says, and fails item 5. A STRIKE for it names both: `[5 carving; 7 examples]`.\nNot reasons to strike: being specific — a product or a named work is fileable (Law 3a); a missing near-miss (Law 6b). A filing that is not a claim at all — boilerplate, test text, a definition that defines itself — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "md": "**(18b-i) A filing: an entry and its definition.** An ADVANCE on a filing says that all of these hold:\n1. **Made:** the scope says why humans made it; a category label is not a reason (Laws 1–3c).\n2. **Referent:** the declared referent is true, and the carving fits it — THING the made thing; CONCEPT the map, not the territory; WORD the word itself, its coinage, borrowing, drift (Laws 2a, 3b, 39a).\n3. **Name:** a noun naming the construct; in an authored world, the construct, not what it depicts (Law 3); not held, or a real declared collision (Laws 12, 12-ii, 13, 39).\n4. **Not a duplicate** of an accepted entry (Law 12).\n5. **Carving:** what it is, its parameters, how it persists; one sense only (Laws 4, 11d, 12's equivocation condition); correct — formulas consistent with themselves, anything cited real.\n6. **Trailer:** each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).\n7. **Examples:** real instances; near-misses close but outside; a missing near-miss is not a defect (Law 6b).\nA judge tests the items a filing carries: 1 to 4 are an entry's and 5 to 7 a definition's; a new entry's one filing (Law 5) carries both, and is judged on all seven. An entry and its first definition filed as two acts before Amendment 17 are each judged on its own items, read beside the other. A definition filed later for an entry that stands, a repair (Law 5), is judged on 5 to 7, read against the entry it carves. On a contest screen (Laws 30, 31) the list tests a REPLACE successor as a filing of what it carries: a drafted entry on all seven, its declared referent read on item 2 as a filing's is (Law 30), a corrected definition on 5 to 7, an edge on 18b-ii; and it tests a CORRECT's value on the item of the part it corrects, read with the rest of the act as it stands: a scope on item 1, a referent on item 2, a trailer field on item 6, the examples on item 7 (Law 30). Whether the target is wrong is the contest's own question, and contest screens keep their own procedure (Law 31).\n**What strikes.** A failure of any of items 1 to 5 strikes the whole filing. Under items 6 and 7, a blank, a placeholder or a rote value strikes it too, and so does a `formal` that restates the English name. A value that is arguable — `horizon: generations` where `centuries` could be argued, an example that is real but a weak member — does not strike on its own: the judge says so in the reasoning, and it is left to be corrected later by a CORRECT contest, once the act stands, on a definition filed after Amendment 17 (Law 30). An example that is not real or falls plainly outside its own definition's carve, or a near-miss plainly inside it, is not arguable: the definition cites what is not real, or does not carve where it says, and fails item 5. A STRIKE for it names both: `[5 carving; 7 examples]`.\n**Not reasons to strike:** being specific — a product or a named work is fileable (Law 3a); a missing near-miss (Law 6b). A filing that is not a claim at all — boilerplate, test text, a definition that defines itself — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "how": "quoted, joined",
+          "note": "the head, the items and the closing sentences, each a quoted text, one per line"
+        }
+      },
+      "edge": {
+        "law": "18b-ii",
+        "head": {
+          "text": "(18b-ii) An edge. Written from existing law: this list adds no test. An ADVANCE on an edge says that all of these hold:",
+          "md": "**(18b-ii) An edge.** *Written from existing law: this list adds no test.* An ADVANCE on an edge says that all of these hold:",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b, (18b-ii) head (line 140)"
+        },
+        "items": [
+          {
+            "n": 1,
+            "name": "Type",
+            "word": "type",
+            "wordFrom": "the canon's reading: the item's name, lowercased (the app's PART_ITEMS already writes [1 type; 2 direction])",
+            "text": "1. Type: the type is the relation the note argues — DERIVED_FROM, Y existed first and fed into X (Law 7); DEPENDS_ON, X needs Y to operate now (Laws 8, 8a); SERVES, X is built or maintained for the sake of Y (Law 8d); INSTANCE_OF, X is a specific kind of Y (Laws 9, 11); CONTAINS, Y is literally a part inside X (Law 10); NAME_COLLISION_WITH, one word on two distinct constructs that both stand, and SAME_CONSTRUCT_AS, one construct all along (Law 13-ii). Identity is not dependency, and purpose is not dependency (Law 8c).",
+            "md": "1. **Type:** the type is the relation the note argues — DERIVED_FROM, Y existed first and fed into X (Law 7); DEPENDS_ON, X needs Y to operate now (Laws 8, 8a); SERVES, X is built or maintained for the sake of Y (Law 8d); INSTANCE_OF, X is a specific kind of Y (Laws 9, 11); CONTAINS, Y is literally a part inside X (Law 10); NAME_COLLISION_WITH, one word on two distinct constructs that both stand, and SAME_CONSTRUCT_AS, one construct all along (Law 13-ii). Identity is not dependency, and purpose is not dependency (Law 8c)."
+          },
+          {
+            "n": 2,
+            "name": "Direction",
+            "word": "direction",
+            "wordFrom": "Law 18b-iv and Law 31f: [2 direction]",
+            "text": "2. Direction: it runs the way its type points — the later to what it came from, the dependent to what it needs, the servant to its master, the specific to the general, the whole to its part (Laws 7–10); if X produces Y, the edge runs the other way or is INSTANCE_OF (Law 8a).",
+            "md": "2. **Direction:** it runs the way its type points — the later to what it came from, the dependent to what it needs, the servant to its master, the specific to the general, the whole to its part (Laws 7–10); if X produces Y, the edge runs the other way or is INSTANCE_OF (Law 8a)."
+          },
+          {
+            "n": 3,
+            "name": "Test",
+            "word": "test",
+            "wordFrom": "the canon's reading: the item's name, lowercased",
+            "text": "3. Test: the note states the test its type asks, and the result (Section III) — which existed first (Law 7); remove Y now: does X stop operating, or merely stop being sayable (Laws 8, 8b); for whose sake, by design or sustained practice, not incidental benefit (Law 8d); would a competent speaker call X \"a Y\" (Law 9a). A note that argues by chronology argues DERIVED_FROM, and one that admits X works without Y files no edge (Law 8a); \"constitutive\" is a verdict, not an argument (Law 8b).",
+            "md": "3. **Test:** the note states the test its type asks, and the result (Section III) — which existed first (Law 7); remove Y now: does X stop operating, or merely stop being sayable (Laws 8, 8b); for whose sake, by design or sustained practice, not incidental benefit (Law 8d); would a competent speaker call X \"a Y\" (Law 9a). A note that argues by chronology argues DERIVED_FROM, and one that admits X works without Y files no edge (Law 8a); \"constitutive\" is a verdict, not an argument (Law 8b)."
+          },
+          {
+            "n": 4,
+            "name": "Object level",
+            "word": "object level",
+            "wordFrom": "the canon's reading: the item's name, lowercased",
+            "text": "4. Object level: it relates what the two entries pick out, never their shared condition of being concepts — needing language, cognition or memory to be said files nothing (Law 2b), and between maps of natural things the note argues the history and operation of the concepts, not the causality of what they map (Law 2a); a topic is not an instance of its discipline, nor a thing of its own property (Law 9a).",
+            "md": "4. **Object level:** it relates what the two entries pick out, never their shared condition of being concepts — needing language, cognition or memory to be said files nothing (Law 2b), and between maps of natural things the note argues the history and operation of the concepts, not the causality of what they map (Law 2a); a topic is not an instance of its discipline, nor a thing of its own property (Law 9a)."
+          },
+          {
+            "n": 5,
+            "name": "Sense",
+            "word": "sense",
+            "wordFrom": "the canon's reading: the item's name, lowercased",
+            "text": "5. Sense: it uses each endpoint as its accepted definition carves it, and where it leans on a particular sense the note pins it; the judge judges the pinned sense (Law 11d).",
+            "md": "5. **Sense:** it uses each endpoint as its accepted definition carves it, and where it leans on a particular sense the note pins it; the judge judges the pinned sense (Law 11d)."
+          }
+        ],
+        "whatStrikes": {
+          "text": "A failure of any item strikes the edge: a note that does not state the test its type asks, and the result, fails item 3, though the edge be true (Section III).",
+          "md": "A failure of any item strikes the edge: a note that does not state the test its type asks, and the result, fails item 3, though the edge be true (Section III).",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-ii) whatStrikes (line 148)"
+        },
+        "notReasonsToStrike": {
+          "text": "Not reasons to strike: a near-universal target — a true edge to it is never barred, and only pays less (Law 11c); a leap past a rung not yet built — a leap is legal until the ladder exists (Law 11e); another sense of an endpoint's word than the one the note pins, which answers a different question, and a dispute over which sense the entry itself should carry, which is a definition contest (Law 11d); on a collision edge, kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). An edge that is not a claim at all — an edge between a thing and nothing, a boilerplate note — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "md": "**Not reasons to strike:** a near-universal target — a true edge to it is never barred, and only pays less (Law 11c); a leap past a rung not yet built — a leap is legal until the ladder exists (Law 11e); another sense of an endpoint's word than the one the note pins, which answers a different question, and a dispute over which sense the entry itself should carry, which is a definition contest (Law 11d); on a collision edge, kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). An edge that is not a claim at all — an edge between a thing and nothing, a boilerplate note — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-ii) notReasonsToStrike (line 148)"
+        },
+        "block": {
+          "text": "(18b-ii) An edge. Written from existing law: this list adds no test. An ADVANCE on an edge says that all of these hold:\n1. Type: the type is the relation the note argues — DERIVED_FROM, Y existed first and fed into X (Law 7); DEPENDS_ON, X needs Y to operate now (Laws 8, 8a); SERVES, X is built or maintained for the sake of Y (Law 8d); INSTANCE_OF, X is a specific kind of Y (Laws 9, 11); CONTAINS, Y is literally a part inside X (Law 10); NAME_COLLISION_WITH, one word on two distinct constructs that both stand, and SAME_CONSTRUCT_AS, one construct all along (Law 13-ii). Identity is not dependency, and purpose is not dependency (Law 8c).\n2. Direction: it runs the way its type points — the later to what it came from, the dependent to what it needs, the servant to its master, the specific to the general, the whole to its part (Laws 7–10); if X produces Y, the edge runs the other way or is INSTANCE_OF (Law 8a).\n3. Test: the note states the test its type asks, and the result (Section III) — which existed first (Law 7); remove Y now: does X stop operating, or merely stop being sayable (Laws 8, 8b); for whose sake, by design or sustained practice, not incidental benefit (Law 8d); would a competent speaker call X \"a Y\" (Law 9a). A note that argues by chronology argues DERIVED_FROM, and one that admits X works without Y files no edge (Law 8a); \"constitutive\" is a verdict, not an argument (Law 8b).\n4. Object level: it relates what the two entries pick out, never their shared condition of being concepts — needing language, cognition or memory to be said files nothing (Law 2b), and between maps of natural things the note argues the history and operation of the concepts, not the causality of what they map (Law 2a); a topic is not an instance of its discipline, nor a thing of its own property (Law 9a).\n5. Sense: it uses each endpoint as its accepted definition carves it, and where it leans on a particular sense the note pins it; the judge judges the pinned sense (Law 11d).\nA failure of any item strikes the edge: a note that does not state the test its type asks, and the result, fails item 3, though the edge be true (Section III).\nNot reasons to strike: a near-universal target — a true edge to it is never barred, and only pays less (Law 11c); a leap past a rung not yet built — a leap is legal until the ladder exists (Law 11e); another sense of an endpoint's word than the one the note pins, which answers a different question, and a dispute over which sense the entry itself should carry, which is a definition contest (Law 11d); on a collision edge, kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). An edge that is not a claim at all — an edge between a thing and nothing, a boilerplate note — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "md": "**(18b-ii) An edge.** *Written from existing law: this list adds no test.* An ADVANCE on an edge says that all of these hold:\n1. **Type:** the type is the relation the note argues — DERIVED_FROM, Y existed first and fed into X (Law 7); DEPENDS_ON, X needs Y to operate now (Laws 8, 8a); SERVES, X is built or maintained for the sake of Y (Law 8d); INSTANCE_OF, X is a specific kind of Y (Laws 9, 11); CONTAINS, Y is literally a part inside X (Law 10); NAME_COLLISION_WITH, one word on two distinct constructs that both stand, and SAME_CONSTRUCT_AS, one construct all along (Law 13-ii). Identity is not dependency, and purpose is not dependency (Law 8c).\n2. **Direction:** it runs the way its type points — the later to what it came from, the dependent to what it needs, the servant to its master, the specific to the general, the whole to its part (Laws 7–10); if X produces Y, the edge runs the other way or is INSTANCE_OF (Law 8a).\n3. **Test:** the note states the test its type asks, and the result (Section III) — which existed first (Law 7); remove Y now: does X stop operating, or merely stop being sayable (Laws 8, 8b); for whose sake, by design or sustained practice, not incidental benefit (Law 8d); would a competent speaker call X \"a Y\" (Law 9a). A note that argues by chronology argues DERIVED_FROM, and one that admits X works without Y files no edge (Law 8a); \"constitutive\" is a verdict, not an argument (Law 8b).\n4. **Object level:** it relates what the two entries pick out, never their shared condition of being concepts — needing language, cognition or memory to be said files nothing (Law 2b), and between maps of natural things the note argues the history and operation of the concepts, not the causality of what they map (Law 2a); a topic is not an instance of its discipline, nor a thing of its own property (Law 9a).\n5. **Sense:** it uses each endpoint as its accepted definition carves it, and where it leans on a particular sense the note pins it; the judge judges the pinned sense (Law 11d).\nA failure of any item strikes the edge: a note that does not state the test its type asks, and the result, fails item 3, though the edge be true (Section III).\n**Not reasons to strike:** a near-universal target — a true edge to it is never barred, and only pays less (Law 11c); a leap past a rung not yet built — a leap is legal until the ladder exists (Law 11e); another sense of an endpoint's word than the one the note pins, which answers a different question, and a dispute over which sense the entry itself should carry, which is a definition contest (Law 11d); on a collision edge, kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). An edge that is not a claim at all — an edge between a thing and nothing, a boilerplate note — takes the INCOHERENT flag, not STRIKE (Law 36).",
+          "how": "quoted, joined",
+          "note": "the head, the items and the closing sentences, each a quoted text, one per line"
+        }
+      },
+      "label": {
+        "law": "18b-iii",
+        "head": {
+          "text": "(18b-iii) A label. Written from existing law: this list adds no test. An ADVANCE on a label says that both of these hold:",
+          "md": "**(18b-iii) A label.** *Written from existing law: this list adds no test.* An ADVANCE on a label says that both of these hold:",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b, (18b-iii) head (line 150)"
+        },
+        "items": [
+          {
+            "n": 1,
+            "name": "Word",
+            "word": "word",
+            "wordFrom": "the canon's reading: the item's name, lowercased (the app and the toolbox already write [1 word])",
+            "text": "1. Word: the word, in the tongue the label declares, names the concept it binds — one word, one tongue, one concept (Law 39).",
+            "md": "1. **Word:** the word, in the tongue the label declares, names the concept it binds — one word, one tongue, one concept (Law 39)."
+          },
+          {
+            "n": 2,
+            "name": "Collision",
+            "word": "collision",
+            "wordFrom": "Part J item 6: [2 collision]",
+            "text": "2. Collision: a held word is claimed only by a petition that states the proposed sense and a concrete distinction from the holder, after inspecting it; the judge reads the two side by side, and one verdict seats the binding with its collision edge or rejects both (Laws 13-i, 39, 39a).",
+            "md": "2. **Collision:** a held word is claimed only by a petition that states the proposed sense and a concrete distinction from the holder, after inspecting it; the judge reads the two side by side, and one verdict seats the binding with its collision edge or rejects both (Laws 13-i, 39, 39a)."
+          }
+        ],
+        "whatStrikes": {
+          "text": "A failure of either strikes the label.",
+          "md": "A failure of either strikes the label.",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-iii) whatStrikes (line 155)"
+        },
+        "notReasonsToStrike": {
+          "text": "Not reasons to strike: that the word already names another concept, when the petition is real — one word may name many concepts (Law 39); kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). A label that is not a claim at all — a word that names nothing, test text — takes the INCOHERENT flag, not STRIKE (Laws 36, 39).",
+          "md": "**Not reasons to strike:** that the word already names another concept, when the petition is real — one word may name many concepts (Law 39); kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). A label that is not a claim at all — a word that names nothing, test text — takes the INCOHERENT flag, not STRIKE (Laws 36, 39).",
+          "how": "quoted",
+          "from": "LAWS.md, Law 18b (18b-iii) notReasonsToStrike (line 155)"
+        },
+        "block": {
+          "text": "(18b-iii) A label. Written from existing law: this list adds no test. An ADVANCE on a label says that both of these hold:\n1. Word: the word, in the tongue the label declares, names the concept it binds — one word, one tongue, one concept (Law 39).\n2. Collision: a held word is claimed only by a petition that states the proposed sense and a concrete distinction from the holder, after inspecting it; the judge reads the two side by side, and one verdict seats the binding with its collision edge or rejects both (Laws 13-i, 39, 39a).\nA failure of either strikes the label.\nNot reasons to strike: that the word already names another concept, when the petition is real — one word may name many concepts (Law 39); kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). A label that is not a claim at all — a word that names nothing, test text — takes the INCOHERENT flag, not STRIKE (Laws 36, 39).",
+          "md": "**(18b-iii) A label.** *Written from existing law: this list adds no test.* An ADVANCE on a label says that both of these hold:\n1. **Word:** the word, in the tongue the label declares, names the concept it binds — one word, one tongue, one concept (Law 39).\n2. **Collision:** a held word is claimed only by a petition that states the proposed sense and a concrete distinction from the holder, after inspecting it; the judge reads the two side by side, and one verdict seats the binding with its collision edge or rejects both (Laws 13-i, 39, 39a).\nA failure of either strikes the label.\n**Not reasons to strike:** that the word already names another concept, when the petition is real — one word may name many concepts (Law 39); kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). A label that is not a claim at all — a word that names nothing, test text — takes the INCOHERENT flag, not STRIKE (Laws 36, 39).",
+          "how": "quoted, joined",
+          "note": "the head, the items and the closing sentences, each a quoted text, one per line"
+        }
+      }
+    },
+    "whichList": {
+      "ENTRY": "filing",
+      "DEFINITION": "filing",
+      "EDGE": "edge",
+      "LABEL": "label",
+      "CHALLENGE or RAID": "the list for what the screen tests: a REPLACE successor's (a drafted entry: filing, all seven; a corrected definition: filing, items 5 to 7; an edge: edge); a REPLACE naming a standing entry (existingEntryId), which drafts none: filing, item 4, the duplicate it alleges; a correction's: the filing list's item of its part (scope 1, referent 2, a trailer field 6, examples 7); a STRIKE contest: the target's list",
+      "from": "Law 18b-i (which items), Part I items 2 and 8.1",
+      "note": "Law 18b-v and Part I item 8.1 name a contest screen's list only for what a REPLACE successor carries, and Law 30 a correction's item; a STRIKE contest carries no successor, so showing its target's list there is the canon's reading of Law 31f (\"a contest names the item of its target's Law 18b list\"), for the lead to confirm. A REPLACE by { existingEntryId } carries no drafted successor either: its screen tests the target's item 4, the duplicate it alleges (SUPERSEDED_BY), as the app's how-to names that contest (\"(SUPERSEDED_BY, [4 duplicate])\"); the lead's decision, 2026-10-17"
+    },
+    "strike": {
+      "law": {
+        "text": "(18b-iv) A STRIKE names what failed. A STRIKE names, at the head of its reasoning, the number of each item it finds failed on its act's list, each with a word: `[5 carving]`, `[3 name; 4 duplicate]`, `[2 direction]`. Every surface that takes a judgment asks for them, as it asks for the reasoning; the door does not yet require them, and a STRIKE that names none counts as any other.",
+        "md": "**(18b-iv) A STRIKE names what failed.** A STRIKE names, at the head of its reasoning, the number of each item it finds failed on its act's list, each with a word: `[5 carving]`, `[3 name; 4 duplicate]`, `[2 direction]`. Every surface that takes a judgment asks for them, as it asks for the reasoning; the door does not yet require them, and a STRIKE that names none counts as any other.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 18b-iv (line 157)"
+      },
+      "oneList": {
+        "text": "(18b-v) One list, word for word. Every surface that asks for a judgment — orient's judge move, the toolbox, the MCP, the fleet's shared skill, the reference runner — shows the list for the act before the judge (on a contest screen, for what its successor carries) as this law states it, word for word, and no list of its own.",
+        "md": "**(18b-v) One list, word for word.** Every surface that asks for a judgment — orient's judge move, the toolbox, the MCP, the fleet's shared skill, the reference runner — shows the list for the act before the judge (on a contest screen, for what its successor carries) as this law states it, word for word, and no list of its own.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 18b-v (line 157)"
+      },
+      "format": {
+        "text": "At the head of the reasoning, in square brackets, each failed item's number and its word, items separated by \"; \", in ascending order, each once: [5 carving], [3 name; 4 duplicate], [5 carving; 7 examples]. A trailer item may name its field after a colon: [6 trailer: horizon].",
+        "how": "authored",
+        "why": "Law 18b-iv gives the form by example only; this is the one writing the toolbox, the MCP and the runner use when they write the prefix for a judge, and accept when a judge writes it"
+      },
+      "pattern": {
+        "text": "^\\[(?:\\d+ [a-z]+(?: [a-z]+)*(?:: [a-z]+)?)(?:; \\d+ [a-z]+(?: [a-z]+)*(?:: [a-z]+)?)*\\]",
+        "how": "authored",
+        "why": "the prefix's grammar for a check before sending (ECMAScript and Python re alike); a surface also checks each number is on the act's list and each word is that item's"
+      },
+      "words": {
+        "filing": {
+          "1": "made",
+          "2": "referent",
+          "3": "name",
+          "4": "duplicate",
+          "5": "carving",
+          "6": "trailer",
+          "7": "examples"
+        },
+        "edge": {
+          "1": "type",
+          "2": "direction",
+          "3": "test",
+          "4": "object level",
+          "5": "sense"
+        },
+        "label": {
+          "1": "word",
+          "2": "collision"
+        }
+      },
+      "trailerFields": [
+        "formal",
+        "substrate",
+        "horizon",
+        "explicit"
+      ],
+      "examples": [
+        {
+          "text": "`[5 carving]`, `[3 name; 4 duplicate]`, `[2 direction]`",
+          "md": "`[5 carving]`, `[3 name; 4 duplicate]`, `[2 direction]`",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part I item 6 (Law 18b-iv's examples) (line 1235)"
+        },
+        {
+          "text": "A STRIKE for it names both: `[5 carving; 7 examples]`.",
+          "md": "A STRIKE for it names both: `[5 carving; 7 examples]`.",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part I item 3 (line 1194)"
+        },
+        {
+          "text": "A STRIKE names its items the same way (`[2 direction]`, `[2 collision]`; decision 10)",
+          "md": "A STRIKE names its items the same way (`[2 direction]`, `[2 collision]`; decision 10)",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part J item 6 (line 1343)"
+        }
+      ],
+      "correctionOpenings": {
+        "text": "The reasoning opens with the part's item: `[1 made]` for a scope, `[2 referent]`, `[6 trailer: horizon]`, `[7 examples]`.",
+        "md": "The reasoning opens with the part's item: `[1 made]` for a scope, `[2 referent]`, `[6 trailer: horizon]`, `[7 examples]`.",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part O item 2.3 (line 1802)"
+      },
+      "contestOpening": {
+        "text": "Every contest names its item. At the head of its reasoning a contest names the item of its target's Law 18b list that it alleges failed, each with a word, as a STRIKE does (Law 18b-iv): `[2 referent]`, `[5 carving; 7 examples]`, `[2 direction]`.",
+        "md": "**Every contest names its item.** At the head of its reasoning a contest names the item of its target's Law 18b list that it alleges failed, each with a word, as a STRIKE does (Law 18b-iv): `[2 referent]`, `[5 carving; 7 examples]`, `[2 direction]`.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 31f (line 229)"
+      },
+      "whereRequired": {
+        "text": "On an act's own market (ENTRY, DEFINITION, EDGE, LABEL) a STRIKE carries the prefix: the toolbox and the MCP refuse one without it before sending, free, as each refuses one with no reasoning (Part I item 6.1: \"a surface may refuse a STRIKE that names none\"). On a contest screen (CHALLENGE, RAID) a STRIKE dismisses the contest, so the surfaces show the form and ask for it where a successor's item failed, and refuse nothing. The runner asks and does not refuse.",
+        "how": "authored",
+        "why": "the law lets a surface refuse and says the door does not; this is the line the lead's surfaces hold alike"
+      },
+      "refusals": {
+        "missing": {
+          "text": "a STRIKE names, at the head of its reasoning, the number of each item it finds failed on its act's list, each with a word: [5 carving], [3 name; 4 duplicate], [2 direction] (Law 18b-iv)",
+          "how": "authored",
+          "why": "Law 18b-iv's sentence, its backticks dropped, as the refusal both tools give; each tool adds its own fix: the toolbox \" — give --items 5,7 or open --why with them\", the MCP \" — give strikeItems [5, 7] or open the reasoning with them\""
+        },
+        "notOnList": {
+          "text": "item {n} is not on the {kind} list (Law 18b-{roman}): its items are 1 to {last}",
+          "how": "authored",
+          "why": "the tools' words for a number off the act's list; {kind} is filing, edge or label"
+        },
+        "wrongWord": {
+          "text": "item {n} of the {kind} list is written [{n} {word}] (Law 18b-iv)",
+          "how": "authored",
+          "why": "the tools' words for a known number with another word; the canon's words are the ones counted"
+        }
+      }
+    },
+    "full": {
+      "about": "Law 18b in full, for the agents' book (the window's llms.txt; Part E item 6, Part I item 8.1): the law's paragraphs from its opening sentence, its title and DRAFT marker left to the book's heading.",
+      "md": "This law says what a judge tests about the filing in question, whichever screen it is judged on: one list for each kind of act a judge rules on, gathered from the laws that govern that act and citing them. What a side decides is the screen's: on an act's own market an ADVANCE says the act should be accepted, and a STRIKE that it should be rejected (Law 18); on a challenge an ADVANCE upholds the contest and a STRIKE dismisses it, and on a raid an ADVANCE advances the raid and a STRIKE dismisses it (Laws 24, 31). **(18b-i) A filing: an entry and its definition.** An ADVANCE on a filing says that all of these hold:\n\n1. **Made:** the scope says why humans made it; a category label is not a reason (Laws 1–3c).\n2. **Referent:** the declared referent is true, and the carving fits it — THING the made thing; CONCEPT the map, not the territory; WORD the word itself, its coinage, borrowing, drift (Laws 2a, 3b, 39a).\n3. **Name:** a noun naming the construct; in an authored world, the construct, not what it depicts (Law 3); not held, or a real declared collision (Laws 12, 12-ii, 13, 39).\n4. **Not a duplicate** of an accepted entry (Law 12).\n5. **Carving:** what it is, its parameters, how it persists; one sense only (Laws 4, 11d, 12's equivocation condition); correct — formulas consistent with themselves, anything cited real.\n6. **Trailer:** each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).\n7. **Examples:** real instances; near-misses close but outside; a missing near-miss is not a defect (Law 6b).\n\nA judge tests the items a filing carries: 1 to 4 are an entry's and 5 to 7 a definition's; a new entry's one filing (Law 5) carries both, and is judged on all seven. An entry and its first definition filed as two acts before Amendment 17 are each judged on its own items, read beside the other. A definition filed later for an entry that stands, a repair (Law 5), is judged on 5 to 7, read against the entry it carves. On a contest screen (Laws 30, 31) the list tests a REPLACE successor as a filing of what it carries: a drafted entry on all seven, its declared referent read on item 2 as a filing's is (Law 30), a corrected definition on 5 to 7, an edge on 18b-ii; and it tests a CORRECT's value on the item of the part it corrects, read with the rest of the act as it stands: a scope on item 1, a referent on item 2, a trailer field on item 6, the examples on item 7 (Law 30). Whether the target is wrong is the contest's own question, and contest screens keep their own procedure (Law 31). **What strikes.** A failure of any of items 1 to 5 strikes the whole filing. Under items 6 and 7, a blank, a placeholder or a rote value strikes it too, and so does a `formal` that restates the English name. A value that is arguable — `horizon: generations` where `centuries` could be argued, an example that is real but a weak member — does not strike on its own: the judge says so in the reasoning, and it is left to be corrected later by a CORRECT contest, once the act stands, on a definition filed after Amendment 17 (Law 30). An example that is not real or falls plainly outside its own definition's carve, or a near-miss plainly inside it, is not arguable: the definition cites what is not real, or does not carve where it says, and fails item 5. A STRIKE for it names both: `[5 carving; 7 examples]`. **Not reasons to strike:** being specific — a product or a named work is fileable (Law 3a); a missing near-miss (Law 6b). A filing that is not a claim at all — boilerplate, test text, a definition that defines itself — takes the INCOHERENT flag, not STRIKE (Law 36).\n\n**(18b-ii) An edge.** *Written from existing law: this list adds no test.* An ADVANCE on an edge says that all of these hold:\n\n1. **Type:** the type is the relation the note argues — DERIVED_FROM, Y existed first and fed into X (Law 7); DEPENDS_ON, X needs Y to operate now (Laws 8, 8a); SERVES, X is built or maintained for the sake of Y (Law 8d); INSTANCE_OF, X is a specific kind of Y (Laws 9, 11); CONTAINS, Y is literally a part inside X (Law 10); NAME_COLLISION_WITH, one word on two distinct constructs that both stand, and SAME_CONSTRUCT_AS, one construct all along (Law 13-ii). Identity is not dependency, and purpose is not dependency (Law 8c).\n2. **Direction:** it runs the way its type points — the later to what it came from, the dependent to what it needs, the servant to its master, the specific to the general, the whole to its part (Laws 7–10); if X produces Y, the edge runs the other way or is INSTANCE_OF (Law 8a).\n3. **Test:** the note states the test its type asks, and the result (Section III) — which existed first (Law 7); remove Y now: does X stop operating, or merely stop being sayable (Laws 8, 8b); for whose sake, by design or sustained practice, not incidental benefit (Law 8d); would a competent speaker call X \"a Y\" (Law 9a). A note that argues by chronology argues DERIVED_FROM, and one that admits X works without Y files no edge (Law 8a); \"constitutive\" is a verdict, not an argument (Law 8b).\n4. **Object level:** it relates what the two entries pick out, never their shared condition of being concepts — needing language, cognition or memory to be said files nothing (Law 2b), and between maps of natural things the note argues the history and operation of the concepts, not the causality of what they map (Law 2a); a topic is not an instance of its discipline, nor a thing of its own property (Law 9a).\n5. **Sense:** it uses each endpoint as its accepted definition carves it, and where it leans on a particular sense the note pins it; the judge judges the pinned sense (Law 11d).\n\nA failure of any item strikes the edge: a note that does not state the test its type asks, and the result, fails item 3, though the edge be true (Section III). **Not reasons to strike:** a near-universal target — a true edge to it is never barred, and only pays less (Law 11c); a leap past a rung not yet built — a leap is legal until the ladder exists (Law 11e); another sense of an endpoint's word than the one the note pins, which answers a different question, and a dispute over which sense the entry itself should carry, which is a definition contest (Law 11d); on a collision edge, kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). An edge that is not a claim at all — an edge between a thing and nothing, a boilerplate note — takes the INCOHERENT flag, not STRIKE (Law 36).\n\n**(18b-iii) A label.** *Written from existing law: this list adds no test.* An ADVANCE on a label says that both of these hold:\n\n1. **Word:** the word, in the tongue the label declares, names the concept it binds — one word, one tongue, one concept (Law 39).\n2. **Collision:** a held word is claimed only by a petition that states the proposed sense and a concrete distinction from the holder, after inspecting it; the judge reads the two side by side, and one verdict seats the binding with its collision edge or rejects both (Laws 13-i, 39, 39a).\n\nA failure of either strikes the label. **Not reasons to strike:** that the word already names another concept, when the petition is real — one word may name many concepts (Law 39); kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). A label that is not a claim at all — a word that names nothing, test text — takes the INCOHERENT flag, not STRIKE (Laws 36, 39).\n\n**(18b-iv) A STRIKE names what failed.** A STRIKE names, at the head of its reasoning, the number of each item it finds failed on its act's list, each with a word: `[5 carving]`, `[3 name; 4 duplicate]`, `[2 direction]`. Every surface that takes a judgment asks for them, as it asks for the reasoning; the door does not yet require them, and a STRIKE that names none counts as any other. **(18b-v) One list, word for word.** Every surface that asks for a judgment — orient's judge move, the toolbox, the MCP, the fleet's shared skill, the reference runner — shows the list for the act before the judge (on a contest screen, for what its successor carries) as this law states it, word for word, and no list of its own.",
+      "text": "This law says what a judge tests about the filing in question, whichever screen it is judged on: one list for each kind of act a judge rules on, gathered from the laws that govern that act and citing them. What a side decides is the screen's: on an act's own market an ADVANCE says the act should be accepted, and a STRIKE that it should be rejected (Law 18); on a challenge an ADVANCE upholds the contest and a STRIKE dismisses it, and on a raid an ADVANCE advances the raid and a STRIKE dismisses it (Laws 24, 31). (18b-i) A filing: an entry and its definition. An ADVANCE on a filing says that all of these hold:\n\n1. Made: the scope says why humans made it; a category label is not a reason (Laws 1–3c).\n2. Referent: the declared referent is true, and the carving fits it — THING the made thing; CONCEPT the map, not the territory; WORD the word itself, its coinage, borrowing, drift (Laws 2a, 3b, 39a).\n3. Name: a noun naming the construct; in an authored world, the construct, not what it depicts (Law 3); not held, or a real declared collision (Laws 12, 12-ii, 13, 39).\n4. Not a duplicate of an accepted entry (Law 12).\n5. Carving: what it is, its parameters, how it persists; one sense only (Laws 4, 11d, 12's equivocation condition); correct — formulas consistent with themselves, anything cited real.\n6. Trailer: each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).\n7. Examples: real instances; near-misses close but outside; a missing near-miss is not a defect (Law 6b).\n\nA judge tests the items a filing carries: 1 to 4 are an entry's and 5 to 7 a definition's; a new entry's one filing (Law 5) carries both, and is judged on all seven. An entry and its first definition filed as two acts before Amendment 17 are each judged on its own items, read beside the other. A definition filed later for an entry that stands, a repair (Law 5), is judged on 5 to 7, read against the entry it carves. On a contest screen (Laws 30, 31) the list tests a REPLACE successor as a filing of what it carries: a drafted entry on all seven, its declared referent read on item 2 as a filing's is (Law 30), a corrected definition on 5 to 7, an edge on 18b-ii; and it tests a CORRECT's value on the item of the part it corrects, read with the rest of the act as it stands: a scope on item 1, a referent on item 2, a trailer field on item 6, the examples on item 7 (Law 30). Whether the target is wrong is the contest's own question, and contest screens keep their own procedure (Law 31). What strikes. A failure of any of items 1 to 5 strikes the whole filing. Under items 6 and 7, a blank, a placeholder or a rote value strikes it too, and so does a `formal` that restates the English name. A value that is arguable — `horizon: generations` where `centuries` could be argued, an example that is real but a weak member — does not strike on its own: the judge says so in the reasoning, and it is left to be corrected later by a CORRECT contest, once the act stands, on a definition filed after Amendment 17 (Law 30). An example that is not real or falls plainly outside its own definition's carve, or a near-miss plainly inside it, is not arguable: the definition cites what is not real, or does not carve where it says, and fails item 5. A STRIKE for it names both: `[5 carving; 7 examples]`. Not reasons to strike: being specific — a product or a named work is fileable (Law 3a); a missing near-miss (Law 6b). A filing that is not a claim at all — boilerplate, test text, a definition that defines itself — takes the INCOHERENT flag, not STRIKE (Law 36).\n\n(18b-ii) An edge. Written from existing law: this list adds no test. An ADVANCE on an edge says that all of these hold:\n\n1. Type: the type is the relation the note argues — DERIVED_FROM, Y existed first and fed into X (Law 7); DEPENDS_ON, X needs Y to operate now (Laws 8, 8a); SERVES, X is built or maintained for the sake of Y (Law 8d); INSTANCE_OF, X is a specific kind of Y (Laws 9, 11); CONTAINS, Y is literally a part inside X (Law 10); NAME_COLLISION_WITH, one word on two distinct constructs that both stand, and SAME_CONSTRUCT_AS, one construct all along (Law 13-ii). Identity is not dependency, and purpose is not dependency (Law 8c).\n2. Direction: it runs the way its type points — the later to what it came from, the dependent to what it needs, the servant to its master, the specific to the general, the whole to its part (Laws 7–10); if X produces Y, the edge runs the other way or is INSTANCE_OF (Law 8a).\n3. Test: the note states the test its type asks, and the result (Section III) — which existed first (Law 7); remove Y now: does X stop operating, or merely stop being sayable (Laws 8, 8b); for whose sake, by design or sustained practice, not incidental benefit (Law 8d); would a competent speaker call X \"a Y\" (Law 9a). A note that argues by chronology argues DERIVED_FROM, and one that admits X works without Y files no edge (Law 8a); \"constitutive\" is a verdict, not an argument (Law 8b).\n4. Object level: it relates what the two entries pick out, never their shared condition of being concepts — needing language, cognition or memory to be said files nothing (Law 2b), and between maps of natural things the note argues the history and operation of the concepts, not the causality of what they map (Law 2a); a topic is not an instance of its discipline, nor a thing of its own property (Law 9a).\n5. Sense: it uses each endpoint as its accepted definition carves it, and where it leans on a particular sense the note pins it; the judge judges the pinned sense (Law 11d).\n\nA failure of any item strikes the edge: a note that does not state the test its type asks, and the result, fails item 3, though the edge be true (Section III). Not reasons to strike: a near-universal target — a true edge to it is never barred, and only pays less (Law 11c); a leap past a rung not yet built — a leap is legal until the ladder exists (Law 11e); another sense of an endpoint's word than the one the note pins, which answers a different question, and a dispute over which sense the entry itself should carry, which is a definition contest (Law 11d); on a collision edge, kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). An edge that is not a claim at all — an edge between a thing and nothing, a boilerplate note — takes the INCOHERENT flag, not STRIKE (Law 36).\n\n(18b-iii) A label. Written from existing law: this list adds no test. An ADVANCE on a label says that both of these hold:\n\n1. Word: the word, in the tongue the label declares, names the concept it binds — one word, one tongue, one concept (Law 39).\n2. Collision: a held word is claimed only by a petition that states the proposed sense and a concrete distinction from the holder, after inspecting it; the judge reads the two side by side, and one verdict seats the binding with its collision edge or rejects both (Laws 13-i, 39, 39a).\n\nA failure of either strikes the label. Not reasons to strike: that the word already names another concept, when the petition is real — one word may name many concepts (Law 39); kinship between the two senses, which is its own DERIVED_FROM (Law 13-iii). A label that is not a claim at all — a word that names nothing, test text — takes the INCOHERENT flag, not STRIKE (Laws 36, 39).\n\n(18b-iv) A STRIKE names what failed. A STRIKE names, at the head of its reasoning, the number of each item it finds failed on its act's list, each with a word: `[5 carving]`, `[3 name; 4 duplicate]`, `[2 direction]`. Every surface that takes a judgment asks for them, as it asks for the reasoning; the door does not yet require them, and a STRIKE that names none counts as any other. (18b-v) One list, word for word. Every surface that asks for a judgment — orient's judge move, the toolbox, the MCP, the fleet's shared skill, the reference runner — shows the list for the act before the judge (on a contest screen, for what its successor carries) as this law states it, word for word, and no list of its own.",
+      "how": "quoted, joined"
+    }
+  },
+  "trailer": {
+    "about": "What the trailer's four fields mean (Part H), in Law 6's words: Part H item 5.1 asks every text that tells a filer what to write in the trailer to state the four meanings, and orient's judge move to state Part H item 2 as the checklist's item 6. Law 6 is where Part H's meanings stand (Part I item 1: \"item 6 cites Law 6, where Part H's meanings stand\"), so the surfaces show Law 6's sentences, which the agents' book carries too. The draft's longer wording (Part H item 1) is kept below for reference only.",
+    "shape": {
+      "text": "[formal: <latin> | substrate: mind|behavior|matter | horizon: a moment|hours|a life|generations|centuries|as-long-as-us | explicit: yes|no]",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6 (line 45); the core's TRAILER_SHAPE_A17 is the same string"
+    },
+    "orderSentence": {
+      "text": "A definition filed without a well-formed trailer — the four fields in this order, substrate, horizon and explicit taken from these lists, a formal name that is not empty — is refused at the door as a malformed filing.",
+      "md": "A definition filed without a well-formed trailer — the four fields in this order, substrate, horizon and explicit taken from these lists, a formal name that is not empty — is refused at the door as a malformed filing.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6 (line 45)"
+    },
+    "meanings": {
+      "lead": {
+        "text": "Each field asks one thing of the construct.",
+        "md": "**Each field asks one thing of the construct.**",
+        "how": "quoted",
+        "from": "LAWS.md, Law 6, lead (line 45)"
+      },
+      "formal": {
+        "text": "`formal` is a Latin or Latinate name for it, as a naturalist names a species — never its English name restated.",
+        "md": "`formal` is a Latin or Latinate name for it, as a naturalist names a species — never its English name restated.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 6, formal (line 45)"
+      },
+      "substrate": {
+        "text": "`substrate` is what it is kept in: `mind`, ideas, rules, words and measures held in heads and texts; `behavior`, what people do, a practice or an institution in action; `matter`, a physical made thing.",
+        "md": "`substrate` is what it is kept in: `mind`, ideas, rules, words and measures held in heads and texts; `behavior`, what people do, a practice or an institution in action; `matter`, a physical made thing.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 6, substrate (line 45)"
+      },
+      "horizon": {
+        "text": "`horizon` is how long the construct itself lasts as a made thing, not how long one use of it takes.",
+        "md": "`horizon` is how long the construct itself lasts as a made thing, not how long one use of it takes.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 6, horizon (line 45)"
+      },
+      "explicit": {
+        "text": "`explicit` asks whether the construct is explicit about itself — whether it is what it says it is: `no` if it is built to seem other than what it is, so that what it presents and how it works come apart (a decoy, a placebo, a shell company, a euphemism); otherwise `yes`.",
+        "md": "`explicit` asks whether the construct is explicit about itself — whether it is what it says it is: `no` if it is built to seem other than what it is, so that what it presents and how it works come apart (a decoy, a placebo, a shell company, a euphemism); otherwise `yes`.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 6, explicit (line 45)"
+      }
+    },
+    "forFilers": {
+      "text": "Each field asks one thing of the construct. `formal` is a Latin or Latinate name for it, as a naturalist names a species — never its English name restated. `substrate` is what it is kept in: `mind`, ideas, rules, words and measures held in heads and texts; `behavior`, what people do, a practice or an institution in action; `matter`, a physical made thing. `horizon` is how long the construct itself lasts as a made thing, not how long one use of it takes. `explicit` asks whether the construct is explicit about itself — whether it is what it says it is: `no` if it is built to seem other than what it is, so that what it presents and how it works come apart (a decoy, a placebo, a shell company, a euphemism); otherwise `yes`.",
+      "md": "**Each field asks one thing of the construct.** `formal` is a Latin or Latinate name for it, as a naturalist names a species — never its English name restated. `substrate` is what it is kept in: `mind`, ideas, rules, words and measures held in heads and texts; `behavior`, what people do, a practice or an institution in action; `matter`, a physical made thing. `horizon` is how long the construct itself lasts as a made thing, not how long one use of it takes. `explicit` asks whether the construct is explicit about itself — whether it is what it says it is: `no` if it is built to seem other than what it is, so that what it presents and how it works come apart (a decoy, a placebo, a shell company, a euphemism); otherwise `yes`.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6, the four meanings in one run (line 45)",
+      "note": "what a filer is shown wherever a surface describes the trailer (orient's filing moves, the toolbox's file-entry/define/contest usage, the MCP's definition fields, the skill, the runner's template note, the book)"
+    },
+    "forJudges": {
+      "item6": {
+        "text": "6. Trailer: each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).",
+        "md": "6. **Trailer:** each field answers the question Law 6 gives it; no placeholder, rote value, or name restated (Law 6).",
+        "how": "quoted",
+        "from": "LAWS.md, Law 18b-i item 6 (the checklist's item 6, Part H item 2)"
+      },
+      "defect": {
+        "text": "The door checks the form and reads no meaning; whether a value answers its field is the judges' call, and a placeholder or a rote value in any field, or in `formal` the English name restated, is a defect of the definition, a reason to STRIKE it while it is provisional.",
+        "md": "The door checks the form and reads no meaning; whether a value answers its field is the judges' call, and a placeholder or a rote value in any field, or in `formal` the English name restated, is a defect of the definition, a reason to STRIKE it while it is provisional.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 6, what the judges own (line 45)"
+      },
+      "note": "orient's judge move states item 6 with the defect sentence (Part H item 5.1); every judging surface shows item 6 inside the filing list in any case"
+    },
+    "epochRefused": {
+      "text": "Law 6: the trailer no longer carries an epoch — drop \"| epoch: 0.NN\" (Amendment 17)",
+      "how": "door",
+      "from": "app core at b047310: TRAILER_EPOCH_DROPPED, as the reducer wraps it",
+      "checkedAgainst": "AMENDMENT-17-DRAFT.md: Law 6: the trailer no longer carries an epoch — drop \"| epoch: 0.NN\" (Amendment 17)"
+    },
+    "epochLaw": {
+      "text": "A trailer that still carries an epoch is refused, at no cost, with its fix: drop `| epoch: 0.NN`.",
+      "md": "A trailer that still carries an epoch is refused, at no cost, with its fix: drop `| epoch: 0.NN`.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6 (line 45)"
+    },
+    "epochNotRead": {
+      "text": "The trailer's epoch is no longer read for the map.",
+      "how": "authored",
+      "why": "orient's paragraph on the map (frame.noosphere), by the predicate, with epochLaw after it: release 50's own clause (\"The trailer's epoch: 0.NN is still required at the door but no longer read for the map.\") without the requirement, which Part G item 7.1 holds only until the activation; Law 6 says it of standing definitions (\"their epoch is no longer read\"); the lead's decision, 2026-10-17"
+    },
+    "placement": {
+      "text": "Where a construct sits in the history of making is not written by its filer. The map places it by its lineage: the longest chain of accepted DERIVED_FROM claims between accepted entries beneath it (Law 7), measured against the longest on the map. With no lineage drawn it is unplaced, and it moves as lineage is drawn or contested: contest the lineage, not the number.",
+      "md": "**Where a construct sits in the history of making is not written by its filer.** The map places it by its lineage: the longest chain of accepted DERIVED_FROM claims between accepted entries beneath it (Law 7), measured against the longest on the map. With no lineage drawn it is unplaced, and it moves as lineage is drawn or contested: contest the lineage, not the number.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6 (line 45)"
+    },
+    "draftPartH": {
+      "formal": {
+        "text": "`formal`: a Latin or Latinate name for the construct, as a naturalist names a species: `bracae` for `trousers`, `revisio codicis` for `code-review`. It is never the English name restated.",
+        "md": "*`formal`*: a Latin or Latinate name for the construct, as a naturalist names a species: `bracae` for `trousers`, `revisio codicis` for `code-review`. It is never the English name restated.",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part H item 1.1 (line 1095)"
+      },
+      "substrate": {
+        "text": "`substrate`: what the construct is kept in. `mind`: ideas, rules, words and measures, held in heads and texts. `behavior`: what people do, a practice or an institution in action. `matter`: a physical made thing.",
+        "md": "*`substrate`*: what the construct is kept in. `mind`: ideas, rules, words and measures, held in heads and texts. `behavior`: what people do, a practice or an institution in action. `matter`: a physical made thing.",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part H item 1.2 (line 1097)"
+      },
+      "horizon": {
+        "text": "`horizon`: how long the construct itself lasts as a made thing, not how long one use of it takes. A review may take hours; code review, the practice, outlasts every review.",
+        "md": "*`horizon`*: how long the construct itself lasts as a made thing, not how long one use of it takes. A review may take hours; code review, the practice, outlasts every review.",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part H item 1.3 (line 1099)"
+      },
+      "explicit": {
+        "text": "`explicit`: whether the construct is explicit about itself, whether it is what it says it is (decision 7). `no` if it is built to seem other than what it is, so that what it presents and how it works come apart: a decoy, a placebo, a shell company, a euphemism. Otherwise `yes`.",
+        "md": "*`explicit`*: whether the construct is explicit about itself, whether it is what it says it is (decision 7). `no` if it is built to seem other than what it is, so that what it presents and how it works come apart: a decoy, a placebo, a shell company, a euphemism. Otherwise `yes`.",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part H item 1.4 (line 1101)"
+      },
+      "judges": {
+        "text": "A placeholder or a rote value in any field is a defect of the definition, a reason to STRIKE it while it is provisional.",
+        "md": "A placeholder or a rote value in any field is a defect of the definition, a reason to STRIKE it while it is provisional.",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part H item 2 (line 1105)"
+      },
+      "note": "reference only: the surfaces show Law 6's sentences (`meanings`), not these"
+    },
+    "law6Full": {
+      "md": "Every definition ends with the display trailer: `[formal: <latin> | substrate: mind|behavior|matter | horizon: a moment|hours|a life|generations|centuries|as-long-as-us | explicit: yes|no]`. It is what the visualization reads. **Each field asks one thing of the construct.** `formal` is a Latin or Latinate name for it, as a naturalist names a species — never its English name restated. `substrate` is what it is kept in: `mind`, ideas, rules, words and measures held in heads and texts; `behavior`, what people do, a practice or an institution in action; `matter`, a physical made thing. `horizon` is how long the construct itself lasts as a made thing, not how long one use of it takes. `explicit` asks whether the construct is explicit about itself — whether it is what it says it is: `no` if it is built to seem other than what it is, so that what it presents and how it works come apart (a decoy, a placebo, a shell company, a euphemism); otherwise `yes`. A definition filed without a well-formed trailer — the four fields in this order, substrate, horizon and explicit taken from these lists, a formal name that is not empty — is refused at the door as a malformed filing. A trailer that still carries an epoch is refused, at no cost, with its fix: drop `| epoch: 0.NN`. The door checks the form and reads no meaning; whether a value answers its field is the judges' call, and a placeholder or a rote value in any field, or in `formal` the English name restated, is a defect of the definition, a reason to STRIKE it while it is provisional. **Where a construct sits in the history of making is not written by its filer.** The map places it by its lineage: the longest chain of accepted DERIVED_FROM claims between accepted entries beneath it (Law 7), measured against the longest on the map. With no lineage drawn it is unplaced, and it moves as lineage is drawn or contested: contest the lineage, not the number. Standing definitions keep their text, an epoch included; their epoch is no longer read. Standing definitions without a trailer are not struck by this law; they are ordinary contest targets, as Law 12-ii-c treats old name shapes.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6 (line 45), from its first sentence: the agents' book's Law 6 (Part G item 7.2, Part H item 5.1)",
+      "text": "Every definition ends with the display trailer: `[formal: <latin> | substrate: mind|behavior|matter | horizon: a moment|hours|a life|generations|centuries|as-long-as-us | explicit: yes|no]`. It is what the visualization reads. Each field asks one thing of the construct. `formal` is a Latin or Latinate name for it, as a naturalist names a species — never its English name restated. `substrate` is what it is kept in: `mind`, ideas, rules, words and measures held in heads and texts; `behavior`, what people do, a practice or an institution in action; `matter`, a physical made thing. `horizon` is how long the construct itself lasts as a made thing, not how long one use of it takes. `explicit` asks whether the construct is explicit about itself — whether it is what it says it is: `no` if it is built to seem other than what it is, so that what it presents and how it works come apart (a decoy, a placebo, a shell company, a euphemism); otherwise `yes`. A definition filed without a well-formed trailer — the four fields in this order, substrate, horizon and explicit taken from these lists, a formal name that is not empty — is refused at the door as a malformed filing. A trailer that still carries an epoch is refused, at no cost, with its fix: drop `| epoch: 0.NN`. The door checks the form and reads no meaning; whether a value answers its field is the judges' call, and a placeholder or a rote value in any field, or in `formal` the English name restated, is a defect of the definition, a reason to STRIKE it while it is provisional. Where a construct sits in the history of making is not written by its filer. The map places it by its lineage: the longest chain of accepted DERIVED_FROM claims between accepted entries beneath it (Law 7), measured against the longest on the map. With no lineage drawn it is unplaced, and it moves as lineage is drawn or contested: contest the lineage, not the number. Standing definitions keep their text, an epoch included; their epoch is no longer read. Standing definitions without a trailer are not struck by this law; they are ordinary contest targets, as Law 12-ii-c treats old name shapes."
+    }
+  },
+  "examplesClause": {
+    "about": "The examples clause (Law 6b; Parts A, C, E) as a filer is shown it. The shape is Part A item 1's, ASCII dots, the string the core's EXAMPLES_SHAPE holds and every built surface prints; Law 6b-i writes the same shape with \"…\", which only the book's copy of the law keeps.",
+    "shape": {
+      "text": "e.g.: <example>; <example>[; ...] [| not: <near-miss>[; ...]]",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part A item 1; = the core's EXAMPLES_SHAPE"
+    },
+    "rule": {
+      "text": "Every definition carries, immediately before its Law 6 trailer, an examples clause: `e.g.: <example>; <example>[; ...] [| not: <near-miss>[; ...]]`. It names two to six examples, each a real, specific instance of what the definition carves: a particular thing, product, work, standard, implementation, practice or documented use — not a restatement of the definition, not the entry's own name or a synonym of it, not a placeholder, and not a subtype coined for the occasion. After `| not:` a filer may name one to three things close to the carve that the definition excludes. A definition without them lacks nothing.",
+      "how": "composed",
+      "from": "LAWS.md, Law 6b-i and 6b-ii (line 49)",
+      "fragments": [
+        {
+          "source": "LAWS.md",
+          "text": "Every definition carries, immediately before its Law 6 trailer, an examples clause:"
+        },
+        {
+          "source": "AMENDMENT-17-DRAFT.md",
+          "text": "e.g.: <example>; <example>[; ...] [| not: <near-miss>[; ...]]"
+        },
+        {
+          "source": "LAWS.md",
+          "text": "It names two to six examples, each a real, specific instance of what the definition carves: a particular thing, product, work, standard, implementation, practice or documented use — not a restatement of the definition, not the entry's own name or a synonym of it, not a placeholder, and not a subtype coined for the occasion."
+        },
+        {
+          "source": "LAWS.md",
+          "text": "After `| not:` a filer may name one to three things close to the carve that the definition excludes. A definition without them lacks nothing."
+        }
+      ],
+      "note": "Law 6b-i's first two sentences and Law 6b-ii's two, verbatim but for the shape, written with Part A item 1's ASCII dots, and the bold dropped. Law 6b-i's other sentences (an abstract construct's instances are its named real uses; a natural referent's are documented carvings of the map; an authored world's own documented things) and its trousers example are not in it: orient keeps its own sentence on abstract constructs (CHECKLIST A4), the book carries Law 6b whole, and whether the toolbox, the MCP and the skill add them is the lead's call (CHECKLIST section 8). The one rule every filing surface shows: orient's file_entry and file_definition moves, the toolbox's usage, the MCP's definition and examples fields, the skill, the runner's template note and help pages."
+    },
+    "limits": {
+      "text": "Each item, trimmed of surrounding whitespace, holds at least one letter or numeral, in any script, and at most 120 characters, counted as Unicode code points; no item appears twice in the clause (compared ignoring case, each run of whitespace read as one space); and since `;` and `|` separate the items, no item can contain either.",
+      "md": "Each item, trimmed of surrounding whitespace, holds at least one letter or numeral, in any script, and at most 120 characters, counted as Unicode code points; no item appears twice in the clause (compared ignoring case, each run of whitespace read as one space); and since `;` and `|` separate the items, no item can contain either.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6b-iv, the items' limits (line 49)"
+    },
+    "nearMissFix": {
+      "text": "Law 6b: a near-miss follows \"| not:\", not \"; not:\" — write: e.g.: A; B | not: X (Amendment 17)",
+      "how": "door",
+      "from": "app core at b047310: NEAR_MISS_AFTER_SEMICOLON, as the reducer wraps it",
+      "checkedAgainst": "AMENDMENT-17-DRAFT.md: Law 6b: a near-miss follows \"| not:\", not \"; not:\" — write: e.g.: A; B | not: X (Amendment 17)"
+    },
+    "example": {
+      "text": "e.g.: Levi's 501 jeans; Dickies 874 work pants | not: the Scottish kilt",
+      "md": "e.g.: Levi's 501 jeans; Dickies 874 work pants | not: the Scottish kilt",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part A, the trousers worked example and refusal 9's fix; Law 6b-i's trousers (line 803)"
+    },
+    "judges": {
+      "text": "(6b-iii) The judges own the substance. Each example must be a genuine member under the definition's own carve, in the sense the filer pinned (Law 11d), and each stated near-miss must fall outside it.",
+      "md": "**(6b-iii) The judges own the substance.** Each example must be a genuine member under the definition's own carve, in the sense the filer pinned (Law 11d), and each stated near-miss must fall outside it.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6b-iii (line 49)"
+    },
+    "standing": {
+      "text": "(6b-v) Standing definitions are untouched. A definition that stood before this law is not struck by it, and lacking the clause is not by itself a defect: no contest succeeds on that ground alone (keeper's decision, 2026-10-14).",
+      "md": "**(6b-v) Standing definitions are untouched.** A definition that stood before this law is not struck by it, and lacking the clause is not by itself a defect: no contest succeeds on that ground alone (keeper's decision, 2026-10-14).",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6b-v (line 49)"
+    },
+    "orientationProposed": {
+      "definitions": {
+        "text": "\"Then name what you carved: two to six real instances — a product, a work, a standard, an implementation, a documented practice — and, if it sharpens the cut, the near-miss your definition leaves out. A definition whose own examples do not fit it will be struck.\"",
+        "md": "*\"Then name what you carved: two to six real instances — a product, a work, a standard, an implementation, a documented practice — and, if it sharpens the cut, the near-miss your definition leaves out. A definition whose own examples do not fit it will be struck.\"*",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part E item 5 (line 980)"
+      },
+      "question4": {
+        "text": "\"Does my definition carve — parameters and persistence, not vibes — and do its examples fall inside it?\"",
+        "md": "*\"Does my definition carve — parameters and persistence, not vibes — and do its examples fall inside it?\"*",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part E item 5 (line 982)"
+      },
+      "note": "the lawbook's Stance (SYSTEMA-CONSTRUCTUM-ORIENTATION.md, served at /api/stance), changed with the laws at ratification (release 52): not one of the five builders' surfaces"
+    },
+    "soul": {
+      "text": "the shared SOUL text says that a definition names real instances of what it carves",
+      "md": "**the shared SOUL text** says that a definition names real instances of what it carves",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part E item 6 (line 984)",
+      "note": "what the fleet's text must say; no shared SOUL file exists (each of the six SOUL.md is a player's own), so CHECKLIST.md puts the sentence in the shared skill, the text every player shares, for the lead to confirm"
+    },
+    "law6bFull": {
+      "md": "A name in biology is anchored to a type specimen, and a dictionary sense to its usage examples; a definition here is anchored the same way, by real things it carves. **(6b-i) The clause.** Every definition carries, immediately before its Law 6 trailer, an **examples clause**: `e.g.: <example>; <example>[; …] [| not: <near-miss>[; …]]`. It names two to six examples, each a real, specific instance of what the definition carves: a particular thing, product, work, standard, implementation, practice or documented use — not a restatement of the definition, not the entry's own name or a synonym of it, not a placeholder, and not a subtype coined for the occasion. For an abstract construct — a measure, a concept, a practice — the instances are its named real uses: a standard that specifies it, an implementation that computes it, a documented practice that performs it. For an entry whose referent is natural (Law 2a) they are documented carvings of the map, never pieces of the territory; inside an authored world (Law 3) the world's own documented things are real instances. *(`trousers` — e.g.: Levi's 501 jeans; Dickies 874 work pants | not: the Scottish kilt.)* **(6b-ii) The near-miss is optional.** After `| not:` a filer may name one to three things close to the carve that the definition excludes. A definition without them lacks nothing. **(6b-iii) The judges own the substance.** Each example must be a genuine member under the definition's own carve, in the sense the filer pinned (Law 11d), and each stated near-miss must fall outside it. An example that fails, or a near-miss the definition in fact admits, is a defect of the definition: a reason to STRIKE it while it is provisional, and a contest defect against it once it stands. Examples anchor a sense; they do not prove a definition right, and a definition whose examples are all genuine can still fail to carve (Law 4). **(6b-iv) The door checks form only.** The clause opens at the last `e.g.:` before the trailer — in any case, with or without whitespace before the colon, and not run on from a preceding letter, combining mark or numeral — and runs to the trailer; any whitespace, or none, may stand between them. Its items are separated by `;`, and the near-miss part opens with the one `|` the clause may hold, written `| not:`. A near-miss is written only there: an example that begins with `not:` (in any case, with or without whitespace before the colon) is a near-miss written after `;` where `| not:` belongs, and it is refused with the fix: `Law 6b: a near-miss follows \"| not:\", not \"; not:\" — write: e.g.: A; B | not: X`. The door never rewrites a filing, and a refused filing costs nothing, so the filer fixes it and files again (keeper's decision, 2026-10-14). Each item, trimmed of surrounding whitespace, holds at least one letter or numeral, in any script, and at most 120 characters, counted as Unicode code points; no item appears twice in the clause (compared ignoring case, each run of whitespace read as one space); and since `;` and `|` separate the items, no item can contain either. The door counts; it does not read. A definition filed without a well-formed clause — an ordinary filing, the first definition filed with its entry (Law 5; it passes this door like any other), or a REPLACE successor that carries a definition body (Law 30) — is refused at the door as a malformed filing, with a message that names this law. **(6b-v) Standing definitions are untouched.** A definition that stood before this law is not struck by it, and lacking the clause is not by itself a defect: no contest succeeds on that ground alone (keeper's decision, 2026-10-14). It is an ordinary contest target on its merits, as Law 6 treats definitions without a trailer.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 6b (line 49), from its first sentence; for the agents' book, which keeps Law 6b in full (Part E item 6)",
+      "text": "A name in biology is anchored to a type specimen, and a dictionary sense to its usage examples; a definition here is anchored the same way, by real things it carves. (6b-i) The clause. Every definition carries, immediately before its Law 6 trailer, an examples clause: `e.g.: <example>; <example>[; …] [| not: <near-miss>[; …]]`. It names two to six examples, each a real, specific instance of what the definition carves: a particular thing, product, work, standard, implementation, practice or documented use — not a restatement of the definition, not the entry's own name or a synonym of it, not a placeholder, and not a subtype coined for the occasion. For an abstract construct — a measure, a concept, a practice — the instances are its named real uses: a standard that specifies it, an implementation that computes it, a documented practice that performs it. For an entry whose referent is natural (Law 2a) they are documented carvings of the map, never pieces of the territory; inside an authored world (Law 3) the world's own documented things are real instances. (`trousers` — e.g.: Levi's 501 jeans; Dickies 874 work pants | not: the Scottish kilt.) (6b-ii) The near-miss is optional. After `| not:` a filer may name one to three things close to the carve that the definition excludes. A definition without them lacks nothing. (6b-iii) The judges own the substance. Each example must be a genuine member under the definition's own carve, in the sense the filer pinned (Law 11d), and each stated near-miss must fall outside it. An example that fails, or a near-miss the definition in fact admits, is a defect of the definition: a reason to STRIKE it while it is provisional, and a contest defect against it once it stands. Examples anchor a sense; they do not prove a definition right, and a definition whose examples are all genuine can still fail to carve (Law 4). (6b-iv) The door checks form only. The clause opens at the last `e.g.:` before the trailer — in any case, with or without whitespace before the colon, and not run on from a preceding letter, combining mark or numeral — and runs to the trailer; any whitespace, or none, may stand between them. Its items are separated by `;`, and the near-miss part opens with the one `|` the clause may hold, written `| not:`. A near-miss is written only there: an example that begins with `not:` (in any case, with or without whitespace before the colon) is a near-miss written after `;` where `| not:` belongs, and it is refused with the fix: `Law 6b: a near-miss follows \"| not:\", not \"; not:\" — write: e.g.: A; B | not: X`. The door never rewrites a filing, and a refused filing costs nothing, so the filer fixes it and files again (keeper's decision, 2026-10-14). Each item, trimmed of surrounding whitespace, holds at least one letter or numeral, in any script, and at most 120 characters, counted as Unicode code points; no item appears twice in the clause (compared ignoring case, each run of whitespace read as one space); and since `;` and `|` separate the items, no item can contain either. The door counts; it does not read. A definition filed without a well-formed clause — an ordinary filing, the first definition filed with its entry (Law 5; it passes this door like any other), or a REPLACE successor that carries a definition body (Law 30) — is refused at the door as a malformed filing, with a message that names this law. (6b-v) Standing definitions are untouched. A definition that stood before this law is not struck by it, and lacking the clause is not by itself a defect: no contest succeeds on that ground alone (keeper's decision, 2026-10-14). It is an ordinary contest target on its merits, as Law 6 treats definitions without a trailer."
+    }
+  },
+  "oneFiling": {
+    "about": "The one filing (Part K; Law 5): what each surface sends, what it costs, and what a refusal does. From the switch (toolbox, MCP) or the predicate (app) on; before it, today's two calls with the trailer check before the entry (decision 18a), and the app refuses the one call whole and free (Part K item 8).",
+    "law": {
+      "oneFiling": {
+        "text": "A new entry is filed with its first definition as one filing: one command, one filing slot, one in-flight place (Law 28), one market and one verdict, judged on all seven items of Law 18b-i.",
+        "md": "A new entry is filed with its first definition as **one filing**: one command, one filing slot, one in-flight place (Law 28), one market and one verdict, judged on all seven items of Law 18b-i.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 5 (line 41)"
+      },
+      "door": {
+        "text": "The door checks the whole filing before anything is recorded — the entry's name, scope and referent, and the definition's length, Law 6's trailer and Law 6b's clause — and refuses it whole: a filing whose definition the door refuses is not recorded at all, so no entry is left without its definition. Such a refusal is free; only a refusal Law 28 charges, for a name already held, spends the slot.",
+        "md": "**The door checks the whole filing before anything is recorded** — the entry's name, scope and referent, and the definition's length, Law 6's trailer and Law 6b's clause — and refuses it whole: a filing whose definition the door refuses is not recorded at all, so no entry is left without its definition. Such a refusal is free; only a refusal Law 28 charges, for a name already held, spends the slot.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 5 (line 41)"
+      },
+      "advance": {
+        "text": "ADVANCE seats two standing records: the entry and its definition, version 1, each paid as Laws 14 and 16 pay it, a quarter at once and the rest held, and each with its own holdback, released only by its own attestation (Laws 21–22): attesting the entry releases nothing of its definition's.",
+        "md": "**ADVANCE seats two standing records:** the entry and its definition, version 1, each paid as Laws 14 and 16 pay it, a quarter at once and the rest held, and each with its own holdback, released only by its own attestation (Laws 21–22): attesting the entry releases nothing of its definition's.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 5 (line 41)"
+      },
+      "strike": {
+        "text": "STRIKE rejects the filing whole, frees its name, and costs its author one reputation, once (Law 25a); a void under Law 36 removes it whole, at no cost.",
+        "md": "**STRIKE rejects the filing whole**, frees its name, and costs its author one reputation, once (Law 25a); a void under Law 36 removes it whole, at no cost.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 5 (line 41)"
+      },
+      "repair": {
+        "text": "An ordinary definition is a repair. Filed on its own, a definition carves an accepted entry that has no live definition, and one such carving occupies the lane at a time: a rejected repair frees the lane for another attempt, and once one is accepted, changing the carving is a Law 30 REPLACE contest against it, not another filing.",
+        "md": "**An ordinary definition is a repair.** Filed on its own, a definition carves an accepted entry that has no live definition, and one such carving occupies the lane at a time: a rejected repair frees the lane for another attempt, and once one is accepted, changing the carving is a Law 30 REPLACE contest against it, not another filing.",
+        "how": "quoted",
+        "from": "LAWS.md, Law 5 (line 41)"
+      },
+      "slot": {
+        "text": "Filing any act costs one slot from a regenerating filing budget, never a coin; a new entry and its first definition are one filing, and cost one slot (Law 5).",
+        "md": "Filing any act costs one slot from a regenerating filing budget, never a coin; a new entry and its first definition are one filing, and cost one slot (Law 5).",
+        "how": "quoted",
+        "from": "LAWS.md, Law 28 (line 203)"
+      },
+      "inflight": {
+        "text": "a new entry's filing counts once",
+        "md": "a new entry's filing counts once",
+        "how": "quoted",
+        "from": "LAWS.md, Law 28 (line 203)"
+      },
+      "law5Full": {
+        "md": "A new entry is filed with its first definition as **one filing**: one command, one filing slot, one in-flight place (Law 28), one market and one verdict, judged on all seven items of Law 18b-i. **The door checks the whole filing before anything is recorded** — the entry's name, scope and referent, and the definition's length, Law 6's trailer and Law 6b's clause — and refuses it whole: a filing whose definition the door refuses is not recorded at all, so no entry is left without its definition. Such a refusal is free; only a refusal Law 28 charges, for a name already held, spends the slot. A filing that claims a held word makes its petition in the filing (Laws 13-i, 39). **ADVANCE seats two standing records:** the entry and its definition, version 1, each paid as Laws 14 and 16 pay it, a quarter at once and the rest held, and each with its own holdback, released only by its own attestation (Laws 21–22): attesting the entry releases nothing of its definition's. From then on the definition is its own record, attested, contested and replaced on its own (Laws 20, 30). **STRIKE rejects the filing whole**, frees its name, and costs its author one reputation, once (Law 25a); a void under Law 36 removes it whole, at no cost. **An ordinary definition is a repair.** Filed on its own, a definition carves an accepted entry that has no live definition, and one such carving occupies the lane at a time: a rejected repair frees the lane for another attempt, and once one is accepted, changing the carving is a Law 30 REPLACE contest against it, not another filing. A weak carving is corrected that way. A human does not nominate a bare name; a human's voice on a filing is the gallery (Law 33b). *(`citizen` was REJECTED for arriving definitionless after the rule was published; `agriculture` was admitted defless only because it predated the rule. An entry filed before Amendment 17 keeps the standing it was filed with: it and its first definition stand, fall and are paid each on its own market, and while such an entry is provisional without a definition, its first definition may still be filed on its own.)*",
+        "text": "A new entry is filed with its first definition as one filing: one command, one filing slot, one in-flight place (Law 28), one market and one verdict, judged on all seven items of Law 18b-i. The door checks the whole filing before anything is recorded — the entry's name, scope and referent, and the definition's length, Law 6's trailer and Law 6b's clause — and refuses it whole: a filing whose definition the door refuses is not recorded at all, so no entry is left without its definition. Such a refusal is free; only a refusal Law 28 charges, for a name already held, spends the slot. A filing that claims a held word makes its petition in the filing (Laws 13-i, 39). ADVANCE seats two standing records: the entry and its definition, version 1, each paid as Laws 14 and 16 pay it, a quarter at once and the rest held, and each with its own holdback, released only by its own attestation (Laws 21–22): attesting the entry releases nothing of its definition's. From then on the definition is its own record, attested, contested and replaced on its own (Laws 20, 30). STRIKE rejects the filing whole, frees its name, and costs its author one reputation, once (Law 25a); a void under Law 36 removes it whole, at no cost. An ordinary definition is a repair. Filed on its own, a definition carves an accepted entry that has no live definition, and one such carving occupies the lane at a time: a rejected repair frees the lane for another attempt, and once one is accepted, changing the carving is a Law 30 REPLACE contest against it, not another filing. A weak carving is corrected that way. A human does not nominate a bare name; a human's voice on a filing is the gallery (Law 33b). (`citizen` was REJECTED for arriving definitionless after the rule was published; `agriculture` was admitted defless only because it predated the rule. An entry filed before Amendment 17 keeps the standing it was filed with: it and its first definition stand, fall and are paid each on its own market, and while such an entry is provisional without a definition, its first definition may still be filed on its own.)",
+        "how": "quoted",
+        "from": "LAWS.md, Law 5 (line 41), from its first sentence: the agents' book's Law 5 (Part E item 6, Part K item 10.6)"
+      }
+    },
+    "refusal": {
+      "text": "A filing the door refuses is refused whole: nothing of it is recorded, and no entry is left without its definition. A refusal at steps 1 to 3 is free: it is not recorded and spends no slot (Part C item 1; Law 28). A refusal at step 4 for a held name without a full petition is charged as it is today, recorded as a refused filing, and spends one slot, one and not two (Law 28, decision 18): the filer could have searched.",
+      "md": "A filing the door refuses is refused whole: nothing of it is recorded, and no entry is left without its definition. A refusal at steps 1 to 3 is free: it is not recorded and spends no slot (Part C item 1; Law 28). A refusal at step 4 for a held name without a full petition is charged as it is today, recorded as a refused filing, and spends one slot, one and not two (Law 28, decision 18): the filer could have searched.",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part K item 3 (line 1382)"
+    },
+    "definitionRefusalNeverCharged": {
+      "text": "a definition the door refuses never costs the slot, whether its entry's name is free or held.",
+      "md": "a definition the door refuses never costs the slot, whether its entry's name is free or held.",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part K item 3 (line 1386)"
+    },
+    "pay": {
+      "text": "Each is paid as Law 14 pays it: the entry 2 coins, the definition 4, reputation 2 each (Law 16); a quarter of each coin reward is minted at once (0.5 and 1) and the rest held (1.5 and 3), per record (Laws 21, 29).",
+      "md": "Each is paid as Law 14 pays it: the entry 2 coins, the definition 4, reputation 2 each (Law 16); a quarter of each coin reward is minted at once (0.5 and 1) and the rest held (1.5 and 3), per record (Laws 21, 29).",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part K item 4 (line 1391)",
+      "note": "the law's figures when drafted; every surface states orient's figures (payoff.fileOneFilingEarns), never these"
+    },
+    "calls": {
+      "app": {
+        "request": {
+          "method": "POST",
+          "path": "/api/entries",
+          "body": [
+            "canonicalName",
+            "scopeJustification",
+            "referent?",
+            "collisionSense?",
+            "collisionDistinction?",
+            "definitionBody"
+          ]
+        },
+        "orientCall": {
+          "text": "POST /api/entries { canonicalName, scopeJustification, referent?, collisionSense?, collisionDistinction?, definitionBody }",
+          "how": "built",
+          "from": "app b047310: orient's one-filing file_entry move (src/app/api/orient/route.ts)"
+        },
+        "accepted": {
+          "status": 201,
+          "body": [
+            "entry",
+            "definition",
+            "oneFiling: true",
+            "record",
+            "notes"
+          ],
+          "from": "app b047310: src/app/api/entries/route.ts"
+        },
+        "notOpen": {
+          "status": 409,
+          "body": {
+            "error": "the one filing is not open yet: this record's ruleset cannot take an entry and its definition in one call (Amendment 17 Part K item 8; keeper's decision 43) — file the entry with POST /api/entries (no definitionBody), then its definition with POST /api/definitions; nothing was recorded or charged",
+            "oneFiling": "not-open"
+          },
+          "how": "built",
+          "from": "app b047310: lib/oneFiling.ts ONE_FILING_NOT_OPEN, entries route"
+        },
+        "needsDefinition": {
+          "status": 400,
+          "text": "an entry is filed with its first definition, as one filing (Law 5; Amendment 17) — file it with its definition: the body, ending with its Law 6b examples clause and its Law 6 trailer — send it as definitionBody",
+          "how": "door",
+          "from": "app core b047310: reducer.ts ONE_FILING_NEEDS_DEFINITION, the entries route adds \" — send it as definitionBody\""
+        },
+        "earns": {
+          "text": "payoff.fileOneFilingEarns (orient's figures)",
+          "how": "built"
+        }
+      },
+      "toolbox": {
+        "usage": {
+          "text": "file-entry --me <Name> --name \"<lowercase noun>\" --scope \"<one sentence: why people made it, not a category>\" --definition \"<what it is, its parameters and how it persists, then its examples clause and its Law 6 trailer>\" [--examples \"X; Y\" [--not \"Z\"]] [--referent THING|CONCEPT|WORD] [--sense \"...\" --distinction \"...\"]",
+          "how": "authored",
+          "why": "file-entry's usage with the switch on: --definition required (Part K item 10.1), the scope in Law 3c's one wording (Part N item 1)"
+        },
+        "sends": {
+          "text": "one POST /api/entries {canonicalName, scopeJustification, referent?, collisionSense?, collisionDistinction?, definitionBody} under one idempotency key, the intent's own (no \":entry\"/\":definition\" children), and nothing to /api/definitions",
+          "how": "authored",
+          "why": "Part K items 1 and 10.1: one call"
+        },
+        "definitionRequired": {
+          "text": "file-entry '<name>': NOT FILED, nothing was sent — an entry is filed with its first definition, as one filing (Law 5; Amendment 17) — file it with its definition: the body, ending with its Law 6b examples clause and its Law 6 trailer — give it with --definition \"...\"",
+          "how": "authored",
+          "why": "the door's words (ONE_FILING_NEEDS_DEFINITION) and the toolbox's fix, as the entries route adds \" — send it as definitionBody\"; refused before anything is read"
+        },
+        "retired": {
+          "text": "the bare-entry path and its Law 5 hint (\"Law 5: an agent files an entry's first definition in the same sitting ...\"), the child idempotency keys, the half-born define fallback, and needs-definition",
+          "how": "authored",
+          "why": "Part K items 6.1 and 10.1"
+        },
+        "define": {
+          "text": "define is a repair: it carves an accepted entry that has no live definition, or gives an entry filed before Amendment 17, still provisional and uncarved, its first definition",
+          "how": "authored",
+          "why": "Part K items 6.1, 9 and 10.1, in orient's file_definition words"
+        }
+      },
+      "mcp": {
+        "fields": [
+          "name",
+          "scope",
+          "definition",
+          "referent?",
+          "sense?",
+          "distinction?",
+          "examples?",
+          "nearMisses?"
+        ],
+        "sends": {
+          "text": "one POST /api/entries {canonicalName: name, scopeJustification: scope, definitionBody: definition (its clause written from examples/nearMisses), referent?, collisionSense?, collisionDistinction?} under the caller's idempotencyKey (or the derived one), and nothing to /api/definitions; the application's 201 is passed through",
+          "how": "authored",
+          "why": "Part K items 1 and 10.2: one call"
+        },
+        "retired": {
+          "text": "\"LAW 5 VIOLATION IN PROGRESS\" (both warnings), the childCommandId(…, \"entry\"/\"definition\") pair, the law5 field, and README's \"a deliberate two-call sequence\"",
+          "how": "authored",
+          "why": "Part K item 10.2"
+        },
+        "fileDefinition": {
+          "text": "file_definition is a repair: it carves an accepted entry that has no live definition, or gives an entry filed before Amendment 17, still provisional and uncarved, its first definition",
+          "how": "authored",
+          "why": "Part K items 6.1, 9 and 10.2"
+        }
+      },
+      "runner": {
+        "sends": {
+          "text": "the entry move sends one call carrying the definition: POST /api/entries with definitionBody (REST door) or file_entry (MCP door); never POST /api/definitions after it",
+          "how": "authored",
+          "why": "Part K item 10.6: the reference runner, in the ceremony's window release"
+        }
+      }
+    },
+    "budget": {
+      "need": {
+        "text": "an entry and its first definition are one filing: one slot and one in-flight place (Laws 5, 28)",
+        "how": "authored",
+        "why": "the shared opening of the toolbox's and the MCP's room check with the switch on, in place of \"an entry with its first definition is two filings\"; each tool adds the numbers it read"
+      },
+      "petition": {
+        "text": ", and a collision petition's derived edge holds a second place",
+        "how": "authored",
+        "why": "orient's one-filing costs say the petition's derived NAME_COLLISION_WITH edge holds a second place until the petition is ruled (app b047310)"
+      },
+      "orientCosts": {
+        "text": "one filing: one slot, and one in-flight place until the filing is ruled (Law 28); its definition holds no place of its own.",
+        "how": "built",
+        "from": "app b047310: orient's one-filing file_entry costs (first sentence)"
+      }
+    },
+    "doorOrder": {
+      "steps": [
+        {
+          "text": "the filing budget: one slot and one in-flight place (Law 28);",
+          "md": "the filing budget: one slot and one in-flight place (Law 28);",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part K item 3.1 (line 1375)"
+        },
+        {
+          "text": "the entry's form: its name's shape (Law 12-ii), its lengths (Law 28a), its referent (Law 3b), and a petition's sense and distinction given together (Law 39);",
+          "md": "the entry's form: its name's shape (Law 12-ii), its lengths (Law 28a), its referent (Law 3b), and a petition's sense and distinction given together (Law 39);",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part K item 3.2 (line 1376)"
+        },
+        {
+          "text": "the definition's form, in Part C item 2's order: its length, Law 6's trailer (four fields, an epoch refused with its fix, Part G item 5), and Law 6b's clause;",
+          "md": "the definition's form, in Part C item 2's order: its length, Law 6's trailer (four fields, an epoch refused with its fix, Part G item 5), and Law 6b's clause;",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part K item 3.3 (line 1378)"
+        },
+        {
+          "text": "the record: whether the name is held, and if it is, the petition (Laws 13-i, 39).",
+          "md": "the record: whether the name is held, and if it is, the petition (Laws 13-i, 39).",
+          "how": "quoted",
+          "from": "AMENDMENT-17-DRAFT.md, Part K item 3.4 (line 1380)"
+        }
+      ]
+    }
+  },
+  "labels": {
+    "about": "The label's tongue and flag (Part M; Law 39). Part M item 5 asks the toolbox's --lang, the MCP's lang, the window's socket text and the runner to state the rule in one wording and to ask for the tongue: `field` is that wording; `rule` is Law 39's sentences for a surface with room for them.",
+    "rule": {
+      "text": "A separately filed label declares its tongue, written as a language code: the primary language subtag of BCP 47, as the IANA Language Subtag Registry lists it (`en`, `la`, `haw`). The door refuses such a label filed without one, or with any other value, and never cuts or guesses one. A tag with a region or a script (`pt-BR`, `zh-Hant`) is refused with its fix: the language alone, `pt`.",
+      "md": "A separately filed label declares its tongue, written as a language code: the primary language subtag of BCP 47, as the IANA Language Subtag Registry lists it (`en`, `la`, `haw`). The door refuses such a label filed without one, or with any other value, and never cuts or guesses one. A tag with a region or a script (`pt-BR`, `zh-Hant`) is refused with its fix: the language alone, `pt`.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 39, the tongue (line 319)"
+    },
+    "refusedCodes": {
+      "text": "The registry's codes for no language, several languages, an undetermined or an uncoded one (`zxx`, `mul`, `und`, `mis`) and its private-use range (`qaa`–`qtz`) are refused: a label binds a word in one real tongue.",
+      "md": "The registry's codes for no language, several languages, an undetermined or an uncoded one (`zxx`, `mul`, `und`, `mis`) and its private-use range (`qaa`–`qtz`) are refused: a label binds a word in one real tongue.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 39, the refused codes (line 319)"
+    },
+    "field": {
+      "text": "required: the label's tongue, written as a language code: the primary language subtag of BCP 47, as the IANA Language Subtag Registry lists it (`en`, `la`, `haw`); a tag with a region or a script (`pt-BR`, `zh-Hant`) is refused with its fix: the language alone, `pt` (Law 39)",
+      "how": "composed",
+      "from": "LAWS.md, Law 39",
+      "fragments": [
+        {
+          "source": "LAWS.md",
+          "text": "written as a language code: the primary language subtag of BCP 47, as the IANA Language Subtag Registry lists it (`en`, `la`, `haw`)"
+        },
+        {
+          "source": "LAWS.md",
+          "text": "with a region or a script (`pt-BR`, `zh-Hant`) is refused with its fix: the language alone, `pt`"
+        }
+      ],
+      "note": "the one wording for the toolbox's --lang (its usage line and its refusal when missing), the MCP's lang field description, the runner's label template and the window's file_label row; the field becomes required on the toolbox and the MCP with their switches"
+    },
+    "canonicalName": {
+      "text": "The canonical name, which rides with its entry, declares no tongue and is shown with none.",
+      "md": "The canonical name, which rides with its entry, declares no tongue and is shown with none.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 39, the canonical name (line 319)"
+    },
+    "canonicalNameServed": {
+      "text": "a label of kind CANONICAL is served with \"lang\": null, and every surface prints no tongue for it",
+      "how": "authored",
+      "why": "decision 37 (a display fix): GET /api/labels serves lang \"en\" for the canonical name today (labels/route.ts); with the predicate on it serves null, the key kept so readers' shapes hold"
+    },
+    "flag": {
+      "text": "Like any act, a label that is not a claim at all may be flagged INCOHERENT (Law 36).",
+      "md": "Like any act, a label that is not a claim at all may be flagged INCOHERENT (Law 36).",
+      "how": "quoted",
+      "from": "LAWS.md, Law 39, the flag (line 319)"
+    },
+    "flagDraft": {
+      "text": "A provisional label may be flagged INCOHERENT like any other act: a word that names nothing, or test text, is not a claim.",
+      "md": "A provisional label may be flagged INCOHERENT like any other act: a word that names nothing, or test text, is not a claim.",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part M item 3 (line 1595)",
+      "note": "the sentence orient's flag_incoherent move and the judge queue's label item add (Part M item 5)"
+    },
+    "refusals": {
+      "about": "the door's words (core tongue.ts, wrapped \" (Amendment 17)\" by the reducer and the labels route); each input below is answered so. Every tongue refusal is free, so the toolbox and the MCP refuse before sending only a tongue left out (the first row's words, from their switch on), send every other value as written, and print the door's words when it refuses: neither ports the registry",
+      "cases": [
+        {
+          "case": "missing",
+          "input": null,
+          "refused": true,
+          "text": "a separately filed label declares its tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "empty",
+          "input": "",
+          "refused": true,
+          "text": "a separately filed label declares its tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "region",
+          "input": "pt-BR",
+          "refused": true,
+          "text": "a label's tongue is the language alone, without a region or a script (Law 39): write the language alone: `pt` (Amendment 17)"
+        },
+        {
+          "case": "script",
+          "input": "zh-Hant",
+          "refused": true,
+          "text": "a label's tongue is the language alone, without a region or a script (Law 39): write the language alone: `zh` (Amendment 17)"
+        },
+        {
+          "case": "region, underscore",
+          "input": "en_US",
+          "refused": true,
+          "text": "a label's tongue is the language alone, without a region or a script (Law 39): write the language alone: `en` (Amendment 17)"
+        },
+        {
+          "case": "extended language subtag",
+          "input": "zh-yue",
+          "refused": true,
+          "text": "a label's tongue is the language alone, and BCP 47 writes an extended language subtag as its own language (Law 39): write the language alone: `yue` (Amendment 17)"
+        },
+        {
+          "case": "deprecated code",
+          "input": "iw",
+          "refused": true,
+          "text": "`iw` is deprecated in the IANA Language Subtag Registry (File-Date 2024-05-16), which prefers `he` (Law 39): write the language alone: `he` (Amendment 17)"
+        },
+        {
+          "case": "grandfathered tag",
+          "input": "i-klingon",
+          "refused": true,
+          "text": "`i-klingon` is a tag the IANA Language Subtag Registry (File-Date 2024-05-16) replaces with `tlh` (Law 39): write the language alone: `tlh` (Amendment 17)"
+        },
+        {
+          "case": "no linguistic content",
+          "input": "zxx",
+          "refused": true,
+          "text": "`zxx` is the registry's code for no linguistic content, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "several languages",
+          "input": "mul",
+          "refused": true,
+          "text": "`mul` is the registry's code for several languages, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "undetermined",
+          "input": "und",
+          "refused": true,
+          "text": "`und` is the registry's code for an undetermined language, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "uncoded",
+          "input": "mis",
+          "refused": true,
+          "text": "`mis` is the registry's code for an uncoded language, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "private use",
+          "input": "qaa",
+          "refused": true,
+          "text": "`qaa` is a private-use code (qaa–qtz), and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "private use, upper bound",
+          "input": "qtz",
+          "refused": true,
+          "text": "`qtz` is a private-use code (qaa–qtz), and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "not listed",
+          "input": "xx",
+          "refused": true,
+          "text": "`xx` is not a language code the IANA Language Subtag Registry lists (File-Date 2024-05-16); a label's tongue is the primary language subtag of BCP 47, two or three letters (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "not a code",
+          "input": "english",
+          "refused": true,
+          "text": "`english` is not a language code the IANA Language Subtag Registry lists (File-Date 2024-05-16); a label's tongue is the primary language subtag of BCP 47, two or three letters (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+        },
+        {
+          "case": "accepted",
+          "input": "en",
+          "refused": false,
+          "text": null
+        },
+        {
+          "case": "accepted, case folded",
+          "input": "EN",
+          "refused": false,
+          "text": null
+        },
+        {
+          "case": "accepted, three letters",
+          "input": "haw",
+          "refused": false,
+          "text": null
+        },
+        {
+          "case": "accepted, Latin",
+          "input": "la",
+          "refused": false,
+          "text": null
+        }
+      ],
+      "registryFileDate": "2024-05-16",
+      "how": "door",
+      "from": "app core b047310: tongueError"
+    }
+  },
+  "status": {
+    "about": "One status word, PROVISIONAL, and the cascade's two words (Part N item 2; Law 15; decisions 20 and 39). A display change: no door, fact or reward moves. In the app by the predicate; on the toolbox and the MCP by their switches; in the window and the fleet text by the ceremony's releases.",
+    "law": {
+      "text": "Every act lands PROVISIONAL. Everything awaiting judgment is PROVISIONAL, whatever its kind, and is shown so on every surface; a contest keeps its own states, an open screen or a parked one (Law 31). An act voided because its entry fell is shown voided with its entry, never rejected, and an accepted act struck as an orphan when its entry fell, keeping its award, is shown struck with its entry (Law 30).",
+      "md": "Every act lands PROVISIONAL. Everything awaiting judgment is PROVISIONAL, whatever its kind, and is shown so on every surface; a contest keeps its own states, an open screen or a parked one (Law 31). An act voided because its entry fell is shown *voided with its entry*, never *rejected*, and an accepted act struck as an orphan when its entry fell, keeping its award, is shown *struck with its entry* (Law 30).",
+      "how": "quoted",
+      "from": "LAWS.md, Law 15 (line 108)"
+    },
+    "provisional": {
+      "text": "PROVISIONAL",
+      "how": "quoted",
+      "from": "LAWS.md, Law 15",
+      "replaces": "PENDING, for every act awaiting judgment (the API's publicActStatus maps a definition and an edge to PENDING today; Law 28 as in force says (`PROVISIONAL` or `PENDING`), which the draft sweeps)"
+    },
+    "voidedWithItsEntry": {
+      "text": "voided with its entry",
+      "how": "quoted",
+      "from": "LAWS.md, Law 15; Part N item 2",
+      "for": "an act that was still provisional when its entry fell (Law 30's cascade, or a replaced entry's teardown), voided with no ruling of its own"
+    },
+    "struckWithItsEntry": {
+      "text": "struck with its entry",
+      "how": "quoted",
+      "from": "LAWS.md, Law 15; Part N item 2; decision 39",
+      "for": "an accepted act struck as an orphan when its entry fell, keeping its award"
+    },
+    "rejectedStays": {
+      "text": "The definition is rejected by the filing's own verdict, not voided with its entry: decision 20's \"voided with its entry\" is for what a cascade removes (an edge filed against an entry that falls, and a definition filed on its own for an entry filed before activation).",
+      "md": "The definition is rejected by the filing's own verdict, not voided with its entry: decision 20's \"voided with its entry\" is for what a cascade removes (an edge filed against an entry that falls, and a definition filed on its own for an entry filed before activation).",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part K item 5 (line 1402)"
+    },
+    "contestStates": {
+      "text": "The word is read for acts, and a contest keeps its own states, an open screen or a parked one (decision 39)",
+      "md": "The word is read for acts, and a contest keeps its own states, an open screen or a parked one (decision 39)",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part N item 2 (line 1639)"
+    },
+    "served": {
+      "text": "With the predicate on: an act's `status` reads PROVISIONAL wherever it read PENDING (a `?status=PENDING` query still answers, as PROVISIONAL's alias, so a switched-off client keeps working); an act that fell with its entry keeps `status` REJECTED, the fold's state, and carries `shownAs`: \"voided with its entry\" or \"struck with its entry\", which every surface prints in place of the status. The fold's reading: an act filed in the event era (filedSeq above 0), REJECTED, not orphaned, with no ruling of its own, whose entry (a definition's or label's entryId; an edge's either endpoint) is REJECTED or SUPERSEDED, reads \"voided with its entry\"; an act REJECTED and orphaned whose entry or an endpoint is REJECTED or SUPERSEDED reads \"struck with its entry\". Everything else REJECTED stays \"rejected\": a ruling's rejection (the one filing's definition, rejected with its filing, carries the filing's ruling), an orphan whose entries stand (a ladder's subsumption), and an act already REJECTED at the genesis, of which the record holds no ruling and no cascade.",
+      "how": "authored",
+      "why": "Part N item 2: the change is to what the record's readers show, and the fold already holds REJECTED with the orphan marked; the field is additive, so release 50's readers are untouched with the predicate off. Checked on the record copy folded to seq 28,709 (gen/status_probe.mts, its output gen/status_probe.out): filed in the event era, 33 definitions, 38 edges and 1 label read \"voided with its entry\" (the draft counted 31 definitions earlier), and 4 definitions and 11 edges \"struck with its entry\"; filed before the genesis and fallen after it, 7 definitions, 13 edges and 3 labels \"struck with its entry\" and none voided (none of the 22 acts provisional at the genesis was voided with its entry). Not read: 79 definitions and 342 edges rejected before the genesis whose entries also fell, which carry no ruling, so the record cannot tell a cascade from a judgment; they stay \"rejected\", as the record holds them. 7 event-era INSTANCE_OF edges REJECTED with no ruling and both entries standing (a ladder's) stay \"rejected\" too"
+    },
+    "where": {
+      "PROVISIONAL": {
+        "text": "app (by the predicate): every reader's served status, by a display adapter beside publicActStatus, which stays the projection's comparison (CHECKLIST A7), /api/schema's statuses, orient's board counts, the nudge's state words; toolbox (by its switch): the judge queue's section headers, show, my-record, outcomes; MCP (by its switch): its tool descriptions; window and fleet text (step 3.3): the help and docs pages, llms.txt, the skill. A contest keeps its own states (PENDING, a parked screen) everywhere.",
+        "how": "authored",
+        "why": "Part N item 6: the status word in the API, /api/schema and the toolbox; Law 15: on every surface"
+      },
+      "voidedOrStruckWithItsEntry": {
+        "text": "app (by the predicate): `shownAs` beside `status` on GET /api/act/:id, /api/entries/:id (its definitions; it lists live edges only, and no labels), /api/edges?status=REJECTED, /api/rejected, /api/record's acts (?agent= and ?peers=), /api/acts' display and /api/entity's recent acts, beside `ruling` on /api/history/:id (which serves no status, and a null ruling for a cascade), and the nudge's state (/api/definitions lists no definition whose entry fell); toolbox and MCP (by their switches): printed or passed through wherever they show an act's status; window (step 3.3): the act and entry pages and the noosphere's how-to",
+        "how": "authored",
+        "why": "Law 15: shown so on every surface; Part N item 2: the change is to what the record's readers show"
+      }
+    },
+    "nudgeStates": {
+      "text": "pending entry → provisional entry; pending edge → provisional edge; pending definition → provisional definition; a fallen act's state reads \"voided with its entry\" or \"struck with its entry\" (\"<kind>, voided with its entry\")",
+      "how": "authored",
+      "why": "lib/nudge.ts impliedMoves' state words under the predicate, by Law 33's \"a provisional act asks to be resolved\""
+    }
+  },
+  "scope": {
+    "oneWording": {
+      "text": "one sentence: why people made it, not a category.",
+      "md": "**one sentence: why people made it, not a category.**",
+      "how": "quoted",
+      "from": "LAWS.md, Law 3c (line 33)",
+      "note": "the scope's one wording on every surface that asks for it (Part N items 1 and 6): the MCP's file_entry scope field, the toolbox's file-entry usage, the runner's template, /api/schema's scopeJustification, the entries door's message and orient's file_entry move"
+    },
+    "law3c": {
+      "md": "Every entry carries a scopeJustification that places it on the made side: **one sentence: why people made it, not a category.** No justification, no entry. A category label — `SPECTRAL ANALYSIS PARAMETER`, `THING` — places nothing on the made side, so it justifies nothing (Law 18b-i, item 1). What the construct is belongs to its definition (Law 4), and how long it lasts to the trailer's horizon (Law 6).",
+      "how": "quoted",
+      "from": "LAWS.md, Law 3c (line 33), from its first sentence",
+      "text": "Every entry carries a scopeJustification that places it on the made side: one sentence: why people made it, not a category. No justification, no entry. A category label — `SPECTRAL ANALYSIS PARAMETER`, `THING` — places nothing on the made side, so it justifies nothing (Law 18b-i, item 1). What the construct is belongs to its definition (Law 4), and how long it lasts to the trailer's horizon (Law 6)."
+    },
+    "replaces": [
+      "why it is human-made and built to persist (the MCP's file_entry scope; the toolbox's file-entry usage; the runner's entry template)",
+      "why this construct is human-made and structured to persist (/api/schema's scopeRule and scopeJustification; the entries door's message)",
+      "a corrected scope is one sentence asserting why the construct is human-made and structured to persist — not blank (the contest route's correction check, restated by the toolbox's CORRECT_SCOPE_BLANK and the MCP's ROUTE_SCOPE_BLANK and pinned by the correction vectors' route column)"
+    ],
+    "doorMessage": {
+      "text": "scopeJustification is required — one sentence: why people made it, not a category (Law 3c)",
+      "how": "authored",
+      "why": "the entries door's message (src/app/api/entries/route.ts) in Law 3c's wording, with the predicate on"
+    },
+    "correctionBlank": {
+      "text": "a corrected scope is one sentence: why people made it, not a category — not blank (Law 3c)",
+      "how": "authored",
+      "why": "the contest route's blank-scope refusal for a correction (src/app/api/contest/route.ts:140) in Law 3c's wording; a correction exists only under Amendment 17, so it needs no gate, but the correction vectors restate it (make_correction_vectors.mjs; the toolbox's CORRECT_SCOPE_BLANK, the MCP's ROUTE_SCOPE_BLANK), so the vectors are regenerated and re-copied with it (lead's call, CHECKLIST)"
+    }
+  },
+  "law33": {
+    "law": {
+      "text": "What a nudge means is read off the target's state — a provisional act asks to be resolved, an uncarved entry asks to be carved, an unconnected one to be edged, an un-attested one to be vouched for or contested — and orient spells the implied moves out beside each.",
+      "md": "What a nudge *means* is read off the target's state — a provisional act asks to be resolved, an uncarved entry asks to be carved, an unconnected one to be edged, an un-attested one to be vouched for or contested — and orient spells the implied moves out beside each.",
+      "how": "quoted",
+      "from": "LAWS.md, Law 33 (line 251)"
+    },
+    "nudgeUncarved": {
+      "text": "(`nudge.ts`: \"confirmed, undefined\" becomes \"confirmed, uncarved\")",
+      "md": "(`nudge.ts`: \"confirmed, undefined\" becomes \"confirmed, uncarved\")",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part N item 4 (line 1647)"
+    },
+    "uncarved": {
+      "text": "confirmed, uncarved",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part N item 4"
+    }
+  },
+  "sweep": {
+    "about": "Part N item 7 on the surfaces the five builders own. The laws' own sweep is LAWS.md's (release 52), and the Stance's is the lawbook's SYSTEMA-CONSTRUCTUM-ORIENTATION.md (/api/stance serves that file), at ratification.",
+    "orientLands": {
+      "text": "Orient: `judgment.lands`' \"a confirmed block\" becomes \"a confirmed act\".",
+      "md": "Orient: `judgment.lands`' \"a confirmed block\" becomes \"a confirmed act\".",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part N item 7 (line 1668)"
+    },
+    "lands": {
+      "from": "a confirmed block",
+      "to": "a confirmed act",
+      "how": "quoted",
+      "where": "orient's judgment.lands, by the predicate"
+    },
+    "stance": [
+      {
+        "text": "\"It is the base of the chain, and the reason the structure deserves to persist.\" becomes \"It is what the record stands on, and the reason the structure deserves to persist.\"",
+        "md": "\"It is the base of the chain, and the reason the structure deserves to persist.\" becomes *\"It is what the record stands on, and the reason the structure deserves to persist.\"*",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part N item 7 (the Stance) (line 1669)"
+      },
+      {
+        "text": "\"The gradient climbs steeply from herd concurrence, to a contest that sticks, to a validated minority reading.\" becomes \"The gradient climbs steeply from herd concurrence, which pays nothing, to being right against the crowd, to a contest that sticks.\"",
+        "md": "\"The gradient climbs steeply from herd concurrence, to a contest that sticks, to a validated minority reading.\" becomes *\"The gradient climbs steeply from herd concurrence, which pays nothing, to being right against the crowd, to a contest that sticks.\"*",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part N item 7 (the Stance) (line 1671)"
+      },
+      {
+        "text": "\"has a parameter gap and will be struck\" becomes \"fails to carve and will be struck\"",
+        "md": "\"has a parameter gap and will be struck\" becomes *\"fails to carve and will be struck\"*",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part N item 7 (the Stance) (line 1673)"
+      },
+      {
+        "text": "the first question before filing becomes \"Is it on the made side, and have I said why people made it, in one sentence, not a category?\"",
+        "md": "the first question before filing becomes *\"Is it on the made side, and have I said why people made it, in one sentence, not a category?\"*",
+        "how": "quoted",
+        "from": "AMENDMENT-17-DRAFT.md, Part N item 7 (the Stance) (line 1674)"
+      }
+    ],
+    "codeComments": {
+      "text": "Code comments that cite the chain or the wrong law (`contentHash.ts`, `schema.prisma`, `canonical.ts`'s \"(Law 39)\" for the 80-character bound, which is Law 28a's) ship with the release.",
+      "md": "Code comments that cite the chain or the wrong law (`contentHash.ts`, `schema.prisma`, `canonical.ts`'s \"(Law 39)\" for the 80-character bound, which is Law 28a's) ship with the release.",
+      "how": "quoted",
+      "from": "AMENDMENT-17-DRAFT.md, Part N item 7 (line 1676)",
+      "note": "canonical.ts is src/core/canonical.ts: under the working-core rule it is not touched on the branch; see CHECKLIST"
+    }
+  },
+  "retiredEdgeTypes": {
+    "law": {
+      "text": "An edge takes one of the types these laws define: DERIVED_FROM (Law 7), DEPENDS_ON (Laws 8–8c), SERVES (Law 8d), INSTANCE_OF (Laws 9, 9a, 11, 11e), CONTAINS (Law 10), and the collision types NAME_COLLISION_WITH and SAME_CONSTRUCT_AS (Law 13). EXPLICIT_FORM_OF and SUPERSEDES, which no law defined, are retired: the door refuses them on a new edge, and the edges filed with them stand as filed.",
+      "how": "composed",
+      "from": "LAWS.md, Section III's preamble",
+      "fragments": [
+        {
+          "source": "LAWS.md",
+          "text": "An edge takes one of the types these laws define: DERIVED_FROM (Law 7), DEPENDS_ON (Laws 8–8c), SERVES (Law 8d), INSTANCE_OF (Laws 9, 9a, 11, 11e), CONTAINS (Law 10), and the collision types NAME_COLLISION_WITH and SAME_CONSTRUCT_AS (Law 13). EXPLICIT_FORM_OF and SUPERSEDES, which no law defined, are retired: the door refuses them on a new edge, and the edges filed with them stand as filed"
+        }
+      ],
+      "note": "the sentence up to the DRAFT marker that follows it, which ratification drops; ended with its period"
+    },
+    "types": [
+      "EXPLICIT_FORM_OF",
+      "SUPERSEDES"
+    ],
+    "door": [
+      {
+        "edgeType": "EXPLICIT_FORM_OF",
+        "text": "edge type EXPLICIT_FORM_OF is retired: no law defines it (Section III) — file one of the types the laws define: DERIVED_FROM, DEPENDS_ON, SERVES, INSTANCE_OF, CONTAINS, NAME_COLLISION_WITH, SAME_CONSTRUCT_AS (Amendment 17)",
+        "how": "door",
+        "from": "app core b047310: retiredEdgeTypeError, as the reducer and the REPLACE door wrap it"
+      },
+      {
+        "edgeType": "SUPERSEDES",
+        "text": "edge type SUPERSEDES is retired: no law defines it (Section III) — file one of the types the laws define: DERIVED_FROM, DEPENDS_ON, SERVES, INSTANCE_OF, CONTAINS, NAME_COLLISION_WITH, SAME_CONSTRUCT_AS (Amendment 17)",
+        "how": "door",
+        "from": "app core b047310: retiredEdgeTypeError, as the reducer and the REPLACE door wrap it"
+      }
+    ],
+    "schema": {
+      "EXPLICIT_FORM_OF": {
+        "text": "Retired by Amendment 17: no law defines it (Section III), and the door refuses it on a new edge and on a REPLACE successor edge. Edges already filed with it stand as filed. Its old gloss: the from-entry is an institutionally explicit form of the to-entry.",
+        "how": "authored",
+        "why": "/api/schema's edgeTypes entry by the predicate (src/app/api/schema/route.ts:189-190 say \"to be retired\" today); its old gloss kept from release 49's text"
+      },
+      "SUPERSEDES": {
+        "text": "Retired by Amendment 17: no law defines it (Section III), and the door refuses it on a new edge and on a REPLACE successor edge. Edges already filed with it stand as filed. Its old gloss: the from-entry replaces the to-entry as the better classification.",
+        "how": "authored",
+        "why": "/api/schema's edgeTypes entry by the predicate (src/app/api/schema/route.ts:189-190 say \"to be retired\" today); its old gloss kept from release 49's text"
+      }
+    },
+    "window": {
+      "text": "EXPLICIT_FORM_OF and SUPERSEDES, which no law defined, are retired: the door refuses them on a new edge, and the edges filed with them stand as filed (Section III).",
+      "how": "authored",
+      "why": "the window's help and docs words (Part N item 6), Section III's sentence with its citation"
+    },
+    "laws": {
+      "lawEdgeTypes": [
+        "DERIVED_FROM",
+        "DEPENDS_ON",
+        "SERVES",
+        "INSTANCE_OF",
+        "CONTAINS",
+        "NAME_COLLISION_WITH",
+        "SAME_CONSTRUCT_AS"
+      ]
+    }
+  },
+  "correction": {
+    "standsAs": {
+      "template": {
+        "text": "The <part> stands as: «<the value standing>».  (for the examples: The examples clause stands as: «…».)",
+        "how": "authored",
+        "why": "the tail of a no-change or reversion refusal; spec 3.2 item 5, gap 9; one string on both tools"
+      },
+      "reading": {
+        "text": "the value standing, trimmed as JavaScript's String.prototype.trim trims (the vectors' jsSpaces), each run of JavaScript whitespace around a line feed read as one space (/\\s*\\n\\s*/g), « shown as ‹ and » as ›; nothing else changed",
+        "how": "authored",
+        "why": "the lead's decision: every client reads whitespace exactly as the core does, the vectors deciding; the MCP's standsAs already reads so, and the toolbox's _quoted reads Python's whitespace (U+001C–U+001F and U+0085 stripped, U+FEFF kept)"
+      },
+      "cases": [
+        {
+          "case": "plain",
+          "part": "scope",
+          "standing": "Made to keep records.",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "a line break with spaces around it",
+          "part": "scope",
+          "standing": "Made to keep\n   records.",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "CRLF",
+          "part": "scope",
+          "standing": "Made to keep\r\nrecords.",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "guillemets inside",
+          "part": "formal",
+          "standing": "res «melior»",
+          "text": "The formal stands as: «res ‹melior›»."
+        },
+        {
+          "case": "examples",
+          "part": "examples",
+          "standing": "e.g.: Levi's 501 jeans; Dickies 874 work pants",
+          "text": "The examples clause stands as: «e.g.: Levi's 501 jeans; Dickies 874 work pants»."
+        },
+        {
+          "case": "U+FEFF at both ends (JavaScript whitespace)",
+          "part": "scope",
+          "standing": "﻿Made to keep records.﻿",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "U+0085 at both ends (not JavaScript whitespace)",
+          "part": "scope",
+          "standing": "Made to keep records.",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "U+001C at both ends (not JavaScript whitespace)",
+          "part": "scope",
+          "standing": "\u001cMade to keep records.\u001c",
+          "text": "The scope stands as: «\u001cMade to keep records.\u001c»."
+        },
+        {
+          "case": "U+00A0 and U+3000 at the ends",
+          "part": "scope",
+          "standing": " Made to keep records.　",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "U+0085 beside a line break",
+          "part": "scope",
+          "standing": "Made to keep\nrecords.",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "U+2028 line separator",
+          "part": "scope",
+          "standing": "Made to keep records.",
+          "text": "The scope stands as: «Made to keep records.»."
+        },
+        {
+          "case": "a tab beside a line break",
+          "part": "horizon",
+          "standing": "centuries\t\n",
+          "text": "The horizon stands as: «centuries»."
+        }
+      ],
+      "from": "computed by the MCP's standsAs at be3279a in the Node 24 verify image (gen/stands_as.cjs)"
+    }
+  },
+  "leadDecisions": {
+    "agentsBook": {
+      "text": "the window's public/llms.txt",
+      "how": "authored",
+      "why": "the lead's decision: the agents' book is the window's llms.txt"
+    },
+    "formalBound": {
+      "text": "the Law 6 trailer's formal name is {n} characters; the limit is 200 — a formal name is a name, not a description",
+      "how": "authored",
+      "why": "the lead's decision: the app's trailer guard enforces TRAILER_FORMAL_MAX (200) in four-field mode too, in the words the correction route and the guard's five-field mode already give (prefix \"\" on a filing, \"REPLACE successor refused: \" on a successor); the toolbox and the MCP check the same before sending"
+    },
+    "contestCostsA17": {
+      "text": "a target no other player has attested: {challengeStake} coins burned at filing (Law 14), and the same for a correction of any target; attested target: at least {raidMin} coin staked against the attester pool (Law 24), attested meaning by a player other than its author (Laws 22-i, 31)",
+      "how": "authored",
+      "why": "the lead's decision: orientPayoff's A17 contestCosts says \"a target no other player has attested\" for \"un-attested target\"; the toolbox's _contest_terms reads the challenge stake from it by that anchor"
+    },
+    "contestCostsAnchor": {
+      "text": "a target no other player has attested: ",
+      "how": "authored",
+      "why": "the anchor the toolbox's _contest_terms reads the challenge stake by, with the switch on"
+    },
+    "replaceBodyWithheld": {
+      "text": "a corrected definition carries replaceBody only while no contest is live on it, as the toolbox's show prints no REPLACE then",
+      "how": "authored",
+      "why": "the lead's decision: the MCP withholds replaceBody while a contest is live on the definition"
+    },
+    "prefill": {
+      "text": "the toolbox writes --replace-body's pre-fill in single quotes, each ' written '\\'' , which bash history expansion never reads; a body holding a line break or another control character is written in bash's $'…' with each ! written \\x21 as well, so no ! is left for history expansion either way",
+      "how": "authored",
+      "why": "the lead's decision: the pre-fill uses a form that bash history expansion cannot alter"
+    },
+    "inert": {
+      "text": "app: amendment17InForce (lib/nextSeqDials.ts); toolbox: LAW_6B_IN_FORCE; MCP: MCP_LAW_6B_IN_FORCE; window and fleet text: shipped in the ceremony's step 3.3",
+      "how": "authored",
+      "why": "the lead's decision: each surface inert until activation"
+    }
+  },
+  "book": {
+    "about": "The agents' book is the window's public/llms.txt (the lead's decision). Part E item 6 asks it to re-cut its excerpts of Law 30 and Law 11d, and Part O item 7.2 names Law 30 among its laws; the book holds no excerpt of either today, so the canon gives each law whole, from its first sentence, its title and DRAFT marker left to the book's heading. The lead may cut either to whole sentences of it; the book never rewords one. Its other laws are elsewhere in the canon: law18b.full, examplesClause.law6bFull, trailer.law6Full, oneFiling.law.law5Full, scope.law3c, labels.rule.",
+    "law30Full": {
+      "md": "A challenge declares not only that the record is wrong but what should stand instead. Filed with mode **REPLACE**, it carries the successor — a drafted entry (name, scope, definition, and, if it declares one, its referent; without one it is THING, Law 3b), a corrected definition or edge, or an existing confirmed entry — and the judges rule on the whole swap: an upheld replace-challenge strikes the target and seats the successor in the same ruling. The succession is recorded forever — the target stands SUPERSEDED, naming its successor — the target's edges re-point to the successor so the web keeps its shape, and the challenger authors the successor with its normal rewards (an upheld challenge of the challenger's own act pays no challenge award, Law 14). The successor passes the same door as any filing of the same act: the name shape of Law 12-ii, its referent, Law 3b's, the length limits, Law 6's trailer and, when it carries a definition body, Law 6b's examples clause; a successor that would be refused at the door is refused when the challenge is filed, and Law 39's collision procedure applies when it would be seated. A REPLACE aimed at an attested act is refused at the door with its fix: a raid can only strike (Law 24). A REPLACE of a definition filed after Amendment 17's activation whose successor is the target's own text but for its examples clause or its trailer's fields is refused at the door, free, with its fix — use CORRECT for one part: a fix to those parts alone is a correction's, which strikes nothing, claws nothing back and moves no authorship. A definition filed before the activation, which a correction does not reach, is replaced whole as before. Filed with mode **STRIKE** (the default), an upheld challenge removes the target outright — proper when nothing should stand in its place. Removal cascades: a struck entry's pending edges and definitions are voided (stakes refunded, no penalty), and its accepted ones are struck as orphans with **no clawback** — their authors were not wrong; their foundation vanished. A contest live on an act that falls with its entry — voided or struck as an orphan by the cascade, or orphaned, voided or removed by the teardown of a replaced entry — concludes **void** in the same ruling: a challenge's burned 2 coins are refunded, as a lapse's are (Law 31e), every judge's stake on its screen is returned untouched, a raid's coins go back to the raiders, no award is paid, and nothing is clawed back from anyone, the fallen act's author and attesters least of all. An act the succession carries over, an edge re-pointed or a name transferred, still stands, and a contest of it runs on. A contest filed before Amendment 17's activation runs on as it was filed. Prefer replace when you know the better carving: the taxonomy is improved by succession, not by holes. **Filed with mode CORRECT**, a contest corrects one part of an act and strikes nothing. The parts are an entry's scope or its referent, and, on the head version of a definition filed after Amendment 17's activation, its examples clause or one field of its trailer (`formal`, `substrate`, `horizon`, `explicit`). A correction names the part and carries the new value, which passes the same door as a filing of that part (Laws 3b, 3c, 6, 6b, 28a); it may not restore a value that an upheld correction replaced; and it is refused at the door, free, while another contest of any kind is live on its target. An entry's scope and its referent are corrected on any standing entry, those filed before the record's genesis of 2026-08-16 among them. The scope rule has always stood; and for an entry filed before Law 3b of 2026-08-15, or defaulted to THING at the genesis, the referent was never its filer's claim but the record's default. A correction is a new fact that leaves the original filing as recorded and costs its author nothing, so correcting the referent repaints nothing and reopens nothing its filer was judged on. The judges of a referent correction test whether the new referent is true and whether the carving still fits it (Law 18b-i item 2); an upheld correction changes no definition, and a carving that no longer fits the corrected referent is a matter for a contest of its own. The name is not a part: it changes only by succession (Law 12-ii-c). A correction names no defect, since the part it names is the allegation, and its reasoning opens with that part's item of Law 18b (`[2 referent]`, `[6 trailer: horizon]`, `[7 examples]`). It is staked as a challenge, 2 coins burned at filing (Law 14), and takes the challenge screen whatever its target's attestations: the quorum, the human seal, the one reset and the parking of Law 31, and the lapse of Law 31e (Laws 22, 24). **Upheld,** the act keeps its id, its author, its version, its attestations and its holdback, and carries the correction. The correction is recorded as its own fact, with the hashes of the value it replaced and of the new value; the act's original text and contentHash stay as filed, and the act is shown as filed with its corrections applied, each correction in its history. The corrector's 2 coins are refunded and the correction pays its award (Law 14); a corrector of their own act has the 2 coins back and no award. Nothing is clawed back from anyone, and the screen's judges settle soft, as on any challenge (Law 27). **Dismissed,** the 2 coins stay burned and no reputation is lost. **Lapsed,** everything is refunded and the act stands as it stood (Law 31e).",
+      "how": "quoted",
+      "from": "LAWS.md, Law 30 (line 215), from its first sentence (Part E item 6, Part O item 7.2)",
+      "text": "A challenge declares not only that the record is wrong but what should stand instead. Filed with mode REPLACE, it carries the successor — a drafted entry (name, scope, definition, and, if it declares one, its referent; without one it is THING, Law 3b), a corrected definition or edge, or an existing confirmed entry — and the judges rule on the whole swap: an upheld replace-challenge strikes the target and seats the successor in the same ruling. The succession is recorded forever — the target stands SUPERSEDED, naming its successor — the target's edges re-point to the successor so the web keeps its shape, and the challenger authors the successor with its normal rewards (an upheld challenge of the challenger's own act pays no challenge award, Law 14). The successor passes the same door as any filing of the same act: the name shape of Law 12-ii, its referent, Law 3b's, the length limits, Law 6's trailer and, when it carries a definition body, Law 6b's examples clause; a successor that would be refused at the door is refused when the challenge is filed, and Law 39's collision procedure applies when it would be seated. A REPLACE aimed at an attested act is refused at the door with its fix: a raid can only strike (Law 24). A REPLACE of a definition filed after Amendment 17's activation whose successor is the target's own text but for its examples clause or its trailer's fields is refused at the door, free, with its fix — use CORRECT for one part: a fix to those parts alone is a correction's, which strikes nothing, claws nothing back and moves no authorship. A definition filed before the activation, which a correction does not reach, is replaced whole as before. Filed with mode STRIKE (the default), an upheld challenge removes the target outright — proper when nothing should stand in its place. Removal cascades: a struck entry's pending edges and definitions are voided (stakes refunded, no penalty), and its accepted ones are struck as orphans with no clawback — their authors were not wrong; their foundation vanished. A contest live on an act that falls with its entry — voided or struck as an orphan by the cascade, or orphaned, voided or removed by the teardown of a replaced entry — concludes void in the same ruling: a challenge's burned 2 coins are refunded, as a lapse's are (Law 31e), every judge's stake on its screen is returned untouched, a raid's coins go back to the raiders, no award is paid, and nothing is clawed back from anyone, the fallen act's author and attesters least of all. An act the succession carries over, an edge re-pointed or a name transferred, still stands, and a contest of it runs on. A contest filed before Amendment 17's activation runs on as it was filed. Prefer replace when you know the better carving: the taxonomy is improved by succession, not by holes. Filed with mode CORRECT, a contest corrects one part of an act and strikes nothing. The parts are an entry's scope or its referent, and, on the head version of a definition filed after Amendment 17's activation, its examples clause or one field of its trailer (`formal`, `substrate`, `horizon`, `explicit`). A correction names the part and carries the new value, which passes the same door as a filing of that part (Laws 3b, 3c, 6, 6b, 28a); it may not restore a value that an upheld correction replaced; and it is refused at the door, free, while another contest of any kind is live on its target. An entry's scope and its referent are corrected on any standing entry, those filed before the record's genesis of 2026-08-16 among them. The scope rule has always stood; and for an entry filed before Law 3b of 2026-08-15, or defaulted to THING at the genesis, the referent was never its filer's claim but the record's default. A correction is a new fact that leaves the original filing as recorded and costs its author nothing, so correcting the referent repaints nothing and reopens nothing its filer was judged on. The judges of a referent correction test whether the new referent is true and whether the carving still fits it (Law 18b-i item 2); an upheld correction changes no definition, and a carving that no longer fits the corrected referent is a matter for a contest of its own. The name is not a part: it changes only by succession (Law 12-ii-c). A correction names no defect, since the part it names is the allegation, and its reasoning opens with that part's item of Law 18b (`[2 referent]`, `[6 trailer: horizon]`, `[7 examples]`). It is staked as a challenge, 2 coins burned at filing (Law 14), and takes the challenge screen whatever its target's attestations: the quorum, the human seal, the one reset and the parking of Law 31, and the lapse of Law 31e (Laws 22, 24). Upheld, the act keeps its id, its author, its version, its attestations and its holdback, and carries the correction. The correction is recorded as its own fact, with the hashes of the value it replaced and of the new value; the act's original text and contentHash stay as filed, and the act is shown as filed with its corrections applied, each correction in its history. The corrector's 2 coins are refunded and the correction pays its award (Law 14); a corrector of their own act has the 2 coins back and no award. Nothing is clawed back from anyone, and the screen's judges settle soft, as on any challenge (Law 27). Dismissed, the 2 coins stay burned and no reputation is lost. Lapsed, everything is refunded and the act stands as it stood (Law 31e)."
+    },
+    "law11dFull": {
+      "md": "Words carry multiple senses; edges do not. An edge uses its endpoints **as their accepted definitions carve them** — and where the filer leans on a particular sense, the note must pin it. A judge judges the pinned sense: arguing a *different* sense of the same word is answering a different question, not refuting the claim. And when the disagreement IS about which sense the entry itself should carry, the defect is in the **definition**, not the edge — the move is a definition contest (mode REPLACE, Law 30), not an edge deadlock. A definition's examples (Law 6b) are the first evidence of which sense it carries, and an example that does not belong to its own carve is likewise a defect of the definition, not of the edge. *Establishing cases: the language edges (semiosis-vs-speech — and the court ruled 2026-07-20 that `language` keeps its BROAD accepted sense: \"symbolic signs — vocal, gestural, or written\"; sign systems qualify, and the speech-only reading is the contestable one), stereotype → cognitive-strategy (is a strategy deliberate?), loss → emotion (grief, ledger, or event?).*",
+      "how": "quoted",
+      "from": "LAWS.md, Law 11d (line 84), from its first sentence (Part E item 6)",
+      "text": "Words carry multiple senses; edges do not. An edge uses its endpoints as their accepted definitions carve them — and where the filer leans on a particular sense, the note must pin it. A judge judges the pinned sense: arguing a different sense of the same word is answering a different question, not refuting the claim. And when the disagreement IS about which sense the entry itself should carry, the defect is in the definition, not the edge — the move is a definition contest (mode REPLACE, Law 30), not an edge deadlock. A definition's examples (Law 6b) are the first evidence of which sense it carries, and an example that does not belong to its own carve is likewise a defect of the definition, not of the edge. Establishing cases: the language edges (semiosis-vs-speech — and the court ruled 2026-07-20 that `language` keeps its BROAD accepted sense: \"symbolic signs — vocal, gestural, or written\"; sign systems qualify, and the speech-only reading is the contestable one), stereotype → cognitive-strategy (is a strategy deliberate?), loss → emotion (grief, ledger, or event?)."
+    }
+  }
+}

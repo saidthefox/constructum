@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# WHAT THAT SHIFT ACTUALLY DID — a verdict, written down, every time.
+#
+# A Hermes shift that files nothing looks exactly like a shift that never ran: the fleet log says
+# "shift ended" and the kingdom says nothing, and the difference between "it looked and the board
+# was empty" and "it burned its budget and never reached a move" was a question you could only
+# answer by opening a 3,000-line session log by hand. Hermes ran a full window on 2026-08-18 and
+# filed nothing; it turned out to have made 17 tool calls, hit the judge queue ten times, and
+# concluded there was nothing left to adjudicate. That is a healthy empty shift — but nothing in
+# the record said so.
+#
+# Same principle as the sim runner's starved-turn logging: silence should say why.
+#
+#   shift-postmortem <entity> <start_epoch> <outfile> <elapsed_s>
+set -uo pipefail
+E="${1:?entity}"; START="${2:?start epoch}"; OUT="${3:?shift .out}"; ELAPSED="${4:-0}"
+BASE="${SYSTEMA_PROD:-http://<dl380>:3009}"
+LEDGER="$HOME/.hermes-fleet/shifts.jsonl"
+SINCE=$(date -u -r "$START" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d "@$START" +%Y-%m-%dT%H:%M:%SZ)
+
+# What the KINGDOM saw — the only authority on whether the shift did anything.
+acts_json=$(curl -sf --max-time 15 "$BASE/api/log?actor=$E&since=$SINCE&limit=200" 2>/dev/null || echo '{}')
+acts=$(echo "$acts_json" | python3 -c 'import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print(0); raise SystemExit
+print(d.get("count",0))' 2>/dev/null || echo 0)
+kinds=$(echo "$acts_json" | python3 -c 'import json,sys,collections
+try: d=json.load(sys.stdin)
+except Exception: print(""); raise SystemExit
+c=collections.Counter(e["kind"] for e in d.get("events",[]))
+print(",".join(f"{k}x{v}" for k,v in c.most_common(4)))' 2>/dev/null || echo "")
+
+# What the SESSION did — tool reach, and whether it ran out of room to think.
+tools=0; tooltop=""; compressed=0; ctx=""
+if [ -f "$OUT" ]; then
+  # `grep -c` ALWAYS prints a count and exits 1 when it is zero, so `|| echo 0` appended a SECOND
+  # zero on every quiet shift ("0\n0") — breaking `[ -gt ]` and, worse, int() in the ledger writer
+  # below, whose 2>/dev/null then dropped the record entirely. And the pattern never matched: the
+  # framework logs "Tool call:", not "tool_call". Both fixed; the count is real now.
+  tools=$(grep -c "Tool call:" "$OUT" 2>/dev/null); tools=${tools:-0}
+  tooltop=$(grep -oE "systema_[a-z_]+" "$OUT" 2>/dev/null | sort | uniq -c | sort -rn | head -3 \
+            | awk '{printf "%s x%s ", $2, $1}')
+  compressed=$(grep -c "Context compression triggered" "$OUT" 2>/dev/null); compressed=${compressed:-0}
+  ctx=$(grep -oE "\(([0-9]+) tokens >= [0-9]+" "$OUT" 2>/dev/null | tail -1 | tr -d '(')
+fi
+# The agent's own last word, which is usually the honest reason.
+# The agents OWN last line, not the frameworks: logger lines start "HH:MM:SS - module - LEVEL".
+note=$(tail -60 "$OUT" 2>/dev/null | grep -vE "^[0-9]{2}:[0-9]{2}:[0-9]{2} - " | grep -vE "^\s*$" | tail -1 | cut -c1-160)
+
+verdict="acts=$acts"
+[ "$acts" = "0" ] && [ "${tools:-0}" -gt 0 ] && verdict="$verdict (LOOKED, FOUND NOTHING)"
+[ "$acts" = "0" ] && [ "${tools:-0}" = "0" ] && verdict="$verdict (NEVER REACHED A TOOL)"
+
+echo "  ⌂ $E post-mortem: $verdict | ${ELAPSED}s | tools=$tools ${tooltop}| compression=$compressed ${ctx:+($ctx)} | ${kinds:-no acts}"
+[ -n "$note" ] && echo "     last word: $note"
+
+python3 - "$E" "$SINCE" "$ELAPSED" "$acts" "$tools" "$compressed" "$kinds" "$note" "$LEDGER" <<'PY' 2>/dev/null
+import json, sys
+e, since, elapsed, acts, tools, comp, kinds, note, ledger = sys.argv[1:10]
+def num(x):
+    """Never lose a shift record to a stray token. A count that cannot be read is 0, not a crash."""
+    try:
+        return int(str(x).split()[0])
+    except (ValueError, IndexError):
+        return 0
+
+rec = {"entity": e, "since": since, "elapsed_s": num(elapsed), "acts": num(acts),
+       "tool_calls": num(tools), "compressions": num(comp), "kinds": kinds, "note": note[:200]}
+with open(ledger, "a") as f:
+    f.write(json.dumps(rec) + "\n")
+PY

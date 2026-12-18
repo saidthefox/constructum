@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconcile isolated Systema production finalized Forge receipts
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+Persistent=true
+Unit=systema-forge-receipts-prod.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,20 @@
+groups:
+  - name: systema-release
+    rules:
+      - alert: SystemaOperationalCheckFailed
+        # A keeper-deferred check (deferred="true") stays visible on dashboards without paging.
+        expr: systema_ops_check{deferred!="true"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Systema operational proof {{ $labels.check }} is failing"
+          description: "The independently named Systema check has been red for at least two minutes. Inspect its dedicated status receipt and systemd unit."
+      - alert: SystemaOperationalWatchdogMissing
+        expr: (time() - systema_ops_watchdog_timestamp_seconds > 600) or absent(systema_ops_watchdog_timestamp_seconds)
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Systema watchdog metrics are absent"
+          description: "The node-exporter textfile collector has not exposed a fresh Systema watchdog completion timestamp for ten minutes."

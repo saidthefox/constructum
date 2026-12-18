@@ -1,0 +1,11 @@
+[Unit]
+Description=Run nightly staging Systema projection parity proof
+
+[Timer]
+OnCalendar=*-*-* 05:35:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-replay@staging.service
+
+[Install]
+WantedBy=timers.target

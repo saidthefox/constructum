@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconcile isolated Systema production Forge proof relay
+
+[Timer]
+OnBootSec=4min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+Persistent=true
+Unit=systema-forge-relay-prod.service
+
+[Install]
+WantedBy=timers.target

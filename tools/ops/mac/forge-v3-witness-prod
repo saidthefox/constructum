@@ -1,0 +1,249 @@
+#!/bin/bash
+# Independent production replay for the Mac Mini. The LaunchAgent supplies the live source host;
+# this published source retains only the topology placeholder. Observe mode is keyless. Full mode
+# may emit one threshold signature only after its replay agrees with the primary witness's candidate,
+# replayed here at that candidate's own position (the record keeps moving; its prefix does not); it
+# still cannot publish, admit receipts, relay claims, or execute an owner action.
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+
+SOURCE_HOST=${SYSTEMA_SOURCE_HOST:-<operator>@<record-host>}
+PRIMARY_URL=${SYSTEMA_PRIMARY_WITNESS_URL:-https://witness.quartermachines.website/api/witness/latest}
+STATE_ROOT=${SYSTEMA_MAC_WITNESS_ROOT:-"$HOME/Library/Application Support/SystemaWitness"}
+CODE_ROOT=${SYSTEMA_CODE_ROOT:-}
+BUNDLE_ID=${SYSTEMA_MAC_BUNDLE_ID:-unavailable}
+NODE=${SYSTEMA_NODE:-}
+MODE_FILE="$STATE_ROOT/mode"
+MODE=${SYSTEMA_MAC_WITNESS_MODE:-}
+INPUT="$STATE_ROOT/input/prod"
+OUTPUT="$STATE_ROOT/output/prod"
+STATUS="$STATE_ROOT/status.json"
+LOCK="$STATE_ROOT/.prod-witness.lock"
+RUN="$STATE_ROOT/run.$$"
+RELEASE_ID=unavailable
+
+timestamp() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
+log() { printf '%s %s\n' "$(timestamp)" "$*"; }
+fail() { log "refused: $*" >&2; write_status failed unavailable "$*"; exit 1; }
+
+mkdir -p "$INPUT" "$OUTPUT" "$RUN"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  owner=$(cat "$LOCK/pid" 2>/dev/null || true)
+  if [ -n "$owner" ] && kill -0 "$owner" 2>/dev/null; then
+    log "skip: production witness is already running as pid $owner"
+    rm -rf -- "$RUN"
+    exit 0
+  fi
+  rm -rf -- "$LOCK"
+  mkdir "$LOCK" || { log "refused: could not acquire the witness lock" >&2; exit 1; }
+fi
+printf '%s\n' "$$" >"$LOCK/pid"
+cleanup() { rm -rf -- "$RUN"; rm -rf -- "$LOCK"; }
+trap cleanup EXIT INT TERM
+
+local_json=null
+primary_json=null
+write_status() {
+  phase=${1:?phase}
+  comparison=${2:?comparison}
+  error=${3:-}
+  temp="$RUN/status.json"
+  jq -n \
+    --arg generatedAt "$(timestamp)" \
+    --arg phase "$phase" \
+    --arg comparison "$comparison" \
+    --arg mode "$MODE" \
+    --arg release "$RELEASE_ID" \
+    --arg bundle "$BUNDLE_ID" \
+    --arg error "$error" \
+    --argjson local "$local_json" \
+    --argjson primary "$primary_json" '
+      {
+        schema:"systema.mac-mechanical-witness.v1",
+        environment:"prod",
+        releaseId:$release,
+        bundleId:$bundle,
+        mode:$mode,
+        generatedAt:$generatedAt,
+        phase:$phase,
+        comparison:$comparison,
+        local:$local,
+        primary:$primary,
+        authority:{checkpointSignature:($mode == "full"),checkpointPublication:false,receiptAdmission:false,proofRelay:false,ownerActions:false}
+      } + if $error == "" then {} else {error:$error} end
+    ' >"$temp"
+  mv -f "$temp" "$STATUS"
+}
+
+if [ -z "$MODE" ] && [ -r "$MODE_FILE" ]; then IFS= read -r MODE <"$MODE_FILE" || true; fi
+MODE=${MODE:-observe}
+case "$MODE" in observe|full) ;; *) fail "Mac witness mode must be observe or full" ;; esac
+
+case "$SOURCE_HOST" in *'<'*|'') fail "SYSTEMA_SOURCE_HOST is unresolved" ;; esac
+[[ "$SOURCE_HOST" =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9._-]+$ ]] && \
+  [ "${SOURCE_HOST%%@*}" != root ] \
+  || fail "SYSTEMA_SOURCE_HOST must be one simple user@host target"
+[[ "$BUNDLE_ID" =~ ^[0-9a-f]{64}$ ]] || fail "Mac witness bundle identity is absent or malformed"
+[ "$CODE_ROOT" = "$STATE_ROOT/releases/$BUNDLE_ID/code" ] \
+  || fail "SYSTEMA_CODE_ROOT is not the selected content-addressed bundle"
+resolved_code=$(cd -P -- "$CODE_ROOT" && pwd -P) || fail "selected Mac witness code is unreadable"
+[ "$resolved_code" = "$CODE_ROOT" ] || fail "selected Mac witness code traverses a compatibility link"
+case "$NODE" in /opt/homebrew/bin/node|/usr/local/bin/node) ;; *) fail "SYSTEMA_NODE was not supplied by the verified launcher" ;; esac
+[ -x "$NODE" ] || fail "verified Node interpreter is no longer executable"
+[ -r "$CODE_ROOT/node_modules/tsx/dist/cli.mjs" ] \
+  || fail "tsx is absent from the selected Systema witness bundle: $CODE_ROOT"
+[ -r "$CODE_ROOT/.release-id" ] || fail "immutable release identity is absent from the local witness bundle"
+IFS= read -r RELEASE_ID <"$CODE_ROOT/.release-id" || fail "immutable release identity is unreadable"
+[[ "$RELEASE_ID" =~ ^[0-9a-f]{64}$ ]] || fail "immutable release identity is malformed"
+[ -r "$CODE_ROOT/records/systema-bedrock-provenance-v1.json" ] || fail "production bedrock manifest is absent"
+[ -d "$CODE_ROOT/rulesets" ] || fail "retained rulesets are absent"
+for command in ssh rsync jq curl; do command -v "$command" >/dev/null || fail "$command is not installed"; done
+
+log "sync: reading the append-only production record from $SOURCE_HOST"
+rsync -az --partial \
+  "$SOURCE_HOST:/var/lib/systema/records/prod/events.jsonl" \
+  "$SOURCE_HOST:/var/lib/systema/records/prod/genesis-state.json" \
+  "$INPUT/" || fail "canonical record sync failed"
+rsync -az --partial \
+  "$SOURCE_HOST:/var/lib/systema/witness/prod/deployment-v3.json" \
+  "$INPUT/deployment-v3.json" || fail "public deployment read-back sync failed"
+
+jq -e '
+  .schema == "systema.forge-v3-deployment-readback.v1" and
+  .environment == "prod" and .chainId == "480" and
+  (.contracts.checkpoint | test("^0x[0-9a-f]{40}$")) and
+  (.contracts.ingot | test("^0x[0-9a-f]{40}$"))
+' "$INPUT/deployment-v3.json" >/dev/null || fail "production deployment read-back is malformed"
+head_line=$(tail -n 1 "$INPUT/events.jsonl")
+head_seq=$(jq -Rer 'fromjson | .seq' <<<"$head_line") || fail "record head has no sequence"
+head_hash=$(jq -Rer 'fromjson | .hash' <<<"$head_line") || fail "record head has no hash"
+
+# Read the primary first. When it holds a candidate this record already reaches, replay exactly
+# through that candidate's position, so a record that moved on since cannot keep the two witnesses
+# from ever meeting at the same head (before 2026-12-14 a checkpoint needed a quiet record).
+target_seq=$head_seq
+target_hash=$head_hash
+primary_ok=false
+if curl -fsS --max-time 20 "$PRIMARY_URL" >"$RUN/primary.json" &&
+   jq -e '.schema == "systema.mechanical-witness.v1" and .environment == "prod"' "$RUN/primary.json" >/dev/null; then
+  primary_ok=true
+  if jq -e --argjson head "$head_seq" '
+    .phase == "candidate" and (.recordHeadSeq | type) == "number" and
+    .recordHeadSeq >= 1 and .recordHeadSeq <= $head
+  ' "$RUN/primary.json" >/dev/null; then
+    target_seq=$(jq -r '.recordHeadSeq' "$RUN/primary.json")
+    target_hash=$(jq -r --argjson seq "$target_seq" 'select(.seq == $seq) | .hash' "$INPUT/events.jsonl" | head -n 1)
+    [ -n "$target_hash" ] || fail "the synced record holds no event at the primary candidate's position $target_seq"
+  fi
+fi
+
+needs_replay=true
+if [ -r "$OUTPUT/latest.json" ] && jq -e --argjson seq "$target_seq" --arg hash "$target_hash" \
+  --arg release "$RELEASE_ID" '
+  .environment == "prod" and .releaseId == $release and .phase != "failed" and
+  .recordHeadSeq == $seq and ((.recordHeadHash | sub("^0x"; "")) == ($hash | sub("^0x"; ""))) and
+  .verification.constitutionalRecord == true and
+  .verification.stateReplay == true and .verification.coinLotAssay == true and
+  .verification.deploymentBindings == true
+' "$OUTPUT/latest.json" >/dev/null 2>&1; then
+  needs_replay=false
+  log "skip: local witness already covers production position $target_seq"
+fi
+
+if $needs_replay; then
+  checkpoint=$(jq -er '.contracts.checkpoint' "$INPUT/deployment-v3.json")
+  ingot=$(jq -er '.contracts.ingot' "$INPUT/deployment-v3.json")
+  log "start: independent production replay through position $target_seq (record head $head_seq)"
+  cd "$CODE_ROOT"
+  if nice -n 15 "$NODE" "$CODE_ROOT/node_modules/tsx/dist/cli.mjs" tools/forge-v3-witness.ts \
+    --environment prod \
+    --release-id "$RELEASE_ID" \
+    --record-dir "$INPUT" \
+    --output-dir "$OUTPUT" \
+    --through-seq "$target_seq" \
+    --bedrock-manifest "$CODE_ROOT/records/systema-bedrock-provenance-v1.json" \
+    --rulesets-dir "$CODE_ROOT/rulesets" \
+    --rpc "${SYSTEMA_PROD_FORGE_RPC_URL:-https://worldchain-mainnet.g.alchemy.com/public}" \
+    --chain-id 480 \
+    --checkpoint "$checkpoint" \
+    --ingot "$ingot"; then
+    log "complete: independent production replay reached position $target_seq"
+  else
+    status=$?
+    [ -r "$OUTPUT/latest.json" ] && local_json=$(jq -c . "$OUTPUT/latest.json" 2>/dev/null || printf null)
+    write_status failed unavailable "mechanical replay exited $status"
+    exit "$status"
+  fi
+fi
+
+local_json=$(jq -c . "$OUTPUT/latest.json") || fail "local witness summary is unreadable"
+comparison=unavailable
+phase=healthy
+# Compare with the primary as read before the replay: the summary of the candidate this run targeted.
+if $primary_ok; then
+  primary_json=$(jq -c . "$RUN/primary.json")
+  local_seq=$(jq -r '.recordHeadSeq' "$OUTPUT/latest.json")
+  primary_seq=$(jq -r '.recordHeadSeq' "$RUN/primary.json")
+  primary_phase=$(jq -r '.phase // ""' "$RUN/primary.json")
+  if [[ "$primary_phase" =~ ^(observing|verifying|replaying|deriving)$ ]]; then
+    comparison=primary_in_progress
+    phase=healthy
+    log "compare: primary witness is still in $primary_phase at head $primary_seq"
+  elif ! [[ "$primary_phase" =~ ^(candidate|waiting_for_deployment|waiting_for_claim|waiting_for_record_advance)$ ]]; then
+    # Only a finished primary run carries commitments. A failed run still names the head it reached,
+    # so comparing against it reported an internet outage as a same-head mismatch (2026-10-07
+    # 11:07-11:20 UTC: the Mac recovered first and compared with the primary's last failed run).
+    # A primary that did not finish has nothing to compare; the local replay remains valid.
+    comparison=primary_unfinished
+    phase=healthy
+    log "compare: the primary witness's last run did not finish (phase ${primary_phase:-none}) at head $primary_seq; nothing to compare"
+  elif [ "$local_seq" != "$primary_seq" ]; then
+    comparison=different_head
+    phase=healthy
+    log "compare: primary is at head $primary_seq while this Mac is at $local_seq"
+  elif ! jq -n -e --slurpfile local "$OUTPUT/latest.json" --slurpfile primary "$RUN/primary.json" '
+    $local[0].recordHeadHash == $primary[0].recordHeadHash and
+    $local[0].stateDigest == $primary[0].stateDigest and
+    $local[0].claimRoot == $primary[0].claimRoot and
+    $local[0].checkpointDigest == $primary[0].checkpointDigest
+  ' </dev/null >/dev/null; then
+    comparison=mismatch
+    phase=mismatch
+    write_status "$phase" "$comparison" "same-head witness commitments disagree"
+    log "MISMATCH: independent and primary witnesses disagree at head $local_seq" >&2
+    exit 2
+  elif jq -n -e --slurpfile local "$OUTPUT/latest.json" --slurpfile primary "$RUN/primary.json" '
+    $local[0].releaseId == $primary[0].releaseId
+  ' </dev/null >/dev/null; then
+    comparison=agrees
+    log "compare: independent and primary witnesses agree at head $local_seq"
+  else
+    # Same head, same commitments, different release: the record and its state agree, but this Mac
+    # does not run the code the primary runs, so it must not co-sign. This used to be a "mismatch",
+    # which fired the critical alert minutes after every release selection until the Mac was
+    # re-bundled (2026-10-01, 2026-10-03; Opus 5.5 analysis, O-2). It is a stalled quorum, not
+    # a disagreement: re-bundle the Mac witness for the selected release.
+    comparison=release_differs
+    phase=release_skew
+    log "compare: commitments agree at head $local_seq, but the primary runs another release; not signing until re-bundled"
+  fi
+else
+  log "compare: primary witness is unavailable; the local replay remains valid"
+fi
+
+write_status "$phase" "$comparison"
+
+if [ "$MODE" = "full" ] && [ "$phase" = "healthy" ] && [ "$comparison" = "agrees" ]; then
+  witness_phase=$(jq -r '.phase' "$OUTPUT/latest.json")
+  primary_phase=$(jq -r '.phase // ""' <<<"$primary_json")
+  if [ "$witness_phase" = "candidate" ] && [ "$primary_phase" = "candidate" ]; then
+    candidate_seq=$(jq -er '.recordHeadSeq' "$OUTPUT/latest.json")
+    if "$HOME/.local/bin/systema-prod-witness-sign" "$candidate_seq"; then
+      log "sign: published independent verifier signature for candidate $candidate_seq"
+    else
+      status=$?
+      write_status failed agrees "independent checkpoint signing exited $status"
+      exit "$status"
+    fi
+  fi
+fi

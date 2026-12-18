@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore-drill Systema production data and keys monthly
+
+[Timer]
+OnCalendar=monthly
+RandomizedDelaySec=30min
+Persistent=true
+Unit=systema-restore-full-prod.service
+
+[Install]
+WantedBy=timers.target

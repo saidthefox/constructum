@@ -1,0 +1,11 @@
+[Unit]
+Description=Push verified Systema public generations offsite hourly
+
+[Timer]
+OnCalendar=*-*-* *:30:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-offsite-push.service
+
+[Install]
+WantedBy=timers.target

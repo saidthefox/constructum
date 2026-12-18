@@ -1,0 +1,11 @@
+[Unit]
+Description=Create verified Systema production recovery artifacts daily
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-backup-prod.service
+
+[Install]
+WantedBy=timers.target

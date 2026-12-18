@@ -1,0 +1,73 @@
+#!/bin/bash
+# Create the Mac's separately keyed production verifier. The private key is encrypted at rest; its
+# retained password permits the per-user LaunchAgent to sign only candidates that its own replay
+# derived and that agree with the primary witness at the same head.
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+
+STATE_ROOT=${SYSTEMA_MAC_WITNESS_ROOT:-"$HOME/Library/Application Support/SystemaWitness"}
+CODE_ROOT=${SYSTEMA_CODE_ROOT:-}
+BUNDLE_ID=${SYSTEMA_MAC_BUNDLE_ID:-}
+NODE=${SYSTEMA_NODE:-}
+SECRET_ROOT=${SYSTEMA_MAC_VERIFIER_ROOT:-"$STATE_ROOT/secrets"}
+KEY_FILE="$SECRET_ROOT/verifier-key.enc"
+PASSWORD_FILE="$SECRET_ROOT/verifier-password"
+ADDRESS_FILE="$SECRET_ROOT/verifier-address"
+
+fail() { printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
+[ -t 0 ] || fail "run this verifier ceremony in an interactive Mac terminal"
+[[ "$BUNDLE_ID" =~ ^[0-9a-f]{64}$ ]] || fail "Mac witness bundle identity is absent or malformed"
+[ "$CODE_ROOT" = "$STATE_ROOT/releases/$BUNDLE_ID/code" ] \
+  || fail "SYSTEMA_CODE_ROOT is not the selected content-addressed bundle"
+case "$NODE" in /opt/homebrew/bin/node|/usr/local/bin/node) ;; *) fail "SYSTEMA_NODE was not supplied by the verified launcher" ;; esac
+[ -x "$NODE" ] && [ -r "$CODE_ROOT/node_modules/tsx/dist/cli.mjs" ] \
+  || fail "the selected witness runtime is absent"
+if [ -e "$KEY_FILE" ] || [ -e "$PASSWORD_FILE" ] || [ -e "$ADDRESS_FILE" ]; then
+  fail "a Mac verifier identity already exists; identity replacement requires an explicit verifier-set rotation"
+fi
+
+umask 077
+mkdir -p "$SECRET_ROOT"
+temp=$(mktemp -d /tmp/systema-mac-verifier.XXXXXX)
+cleanup() {
+  private_key=""
+  password=""
+  confirm=""
+  if [ -d "$temp" ]; then
+    find "$temp" -type f -exec sh -c ': >"$1"' _ {} \;
+    rm -rf -- "$temp"
+  fi
+}
+trap cleanup EXIT HUP INT TERM
+
+printf 'Create the independent Mac production verifier. This key will not hold funds or relay gas.\n'
+IFS= read -r -s -p 'New Mac verifier password: ' password
+printf '\n'
+IFS= read -r -s -p 'Repeat password: ' confirm
+printf '\n'
+[ -n "$password" ] || fail "password cannot be empty"
+[ "$password" = "$confirm" ] || fail "passwords did not match"
+printf '%s' "$password" >"$temp/password"
+password=""; confirm=""; unset password confirm
+
+private_key="0x$(openssl rand -hex 32)"
+address=$(
+  cd "$CODE_ROOT"
+  WITNESS_PRIVATE_KEY="$private_key" "$NODE" "$CODE_ROOT/node_modules/tsx/dist/cli.mjs" -e '
+    import { privateKeyToAccount } from "viem/accounts";
+    const key = process.env.WITNESS_PRIVATE_KEY;
+    if (!key || !/^0x[0-9a-f]{64}$/.test(key)) process.exit(1);
+    console.log(privateKeyToAccount(key).address.toLowerCase());
+  '
+) || fail "generated key could not be interpreted as an EVM account"
+[[ "$address" =~ ^0x[0-9a-f]{40}$ ]] || fail "generated verifier address is malformed"
+printf '%s' "$private_key" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+  -out "$temp/verifier-key.enc" -pass file:"$temp/password"
+private_key=""; unset private_key
+printf '%s\n' "$address" >"$temp/address"
+
+install -m 600 "$temp/verifier-key.enc" "$KEY_FILE"
+install -m 600 "$temp/password" "$PASSWORD_FILE"
+install -m 600 "$temp/address" "$ADDRESS_FILE"
+printf '\nMac verifier created: %s\n' "$address"
+printf 'It is still inactive. Add it through the threshold-governed production verifier rotation before enabling full mode.\n'

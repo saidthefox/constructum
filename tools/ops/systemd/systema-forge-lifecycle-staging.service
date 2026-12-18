@@ -1,0 +1,47 @@
+[Unit]
+Description=Systema staging Forge lifecycle reconciliation
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-forge-staging
+Group=systema-forge-staging
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/forge-staging.conf
+LoadCredential=lifecycle-token:/etc/systema/credentials/staging/forge-lifecycle/token
+LoadCredential=verifier-password:/etc/systema/credentials/forge-staging/verifier-password
+LoadCredential=verifier-keystore:/etc/systema/credentials/forge-staging/verifier-keystore
+LoadCredential=relayer-password:/etc/systema/credentials/forge-staging/relayer-password
+LoadCredential=relayer-keystore:/etc/systema/credentials/forge-staging/relayer-keystore
+LoadCredential=recipient-password:/etc/systema/credentials/forge-staging/recipient-password
+LoadCredential=recipient-keystore:/etc/systema/credentials/forge-staging/recipient-keystore
+LoadCredential=public-addresses:/etc/systema/credentials/forge-staging/public-addresses
+ExecStart=/usr/local/libexec/systema-release-exec forge-v3-lifecycle-staging.sh
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateMounts=true
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/staging
+ReadWritePaths=/var/lib/systema/witness/staging /var/lib/systema/containers/data/staging/melt-requests /var/lib/systema/containers/status/staging/melt /var/lib/systema/scratch/forge-attest/staging
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

@@ -1,0 +1,11 @@
+[Unit]
+Description=Create optional verified Systema staging recovery artifacts daily
+
+[Timer]
+OnCalendar=*-*-* 04:10:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-backup-staging.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,50 @@
+# Update this digest deliberately, together with a complete verifier rebuild.
+FROM node:24-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553
+
+WORKDIR /app
+
+# `tools/verifier-run.sh` creates the source identity files from one committed Git object. Requiring them
+# makes an ordinary mutable checkout an invalid verifier build context.
+ARG VCS_REF
+ARG VCS_TREE
+
+# Use one reviewed, signed Debian snapshot, not the moving mirror.
+# `util-linux` is already in the pinned base; install only the exact TLS packages this image adds.
+RUN sed -i \
+      -e 's|http://deb.debian.org/debian-security|http://snapshot.debian.org/archive/debian-security/20260421T000000Z|' \
+      -e 's|http://deb.debian.org/debian|http://snapshot.debian.org/archive/debian/20260421T000000Z|' \
+      /etc/apt/sources.list.d/debian.sources \
+    && printf 'Acquire::Check-Valid-Until "false";\n' >/etc/apt/apt.conf.d/99systema-snapshot \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+      ca-certificates=20230311+deb12u1 \
+      openssl=3.0.19-1~deb12u2 \
+      libssl3=3.0.19-1~deb12u2 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
+
+COPY . .
+RUN printf '%s' "$VCS_REF" | grep -Eq '^[0-9a-f]{40}$' \
+    && printf '%s' "$VCS_TREE" | grep -Eq '^[0-9a-f]{40}$' \
+    && test -f .verifier-source-commit \
+    && test -f .verifier-source-tree \
+    && test -f .verifier-source.sha256 \
+    && test "$(cat .verifier-source-commit)" = "$VCS_REF" \
+    && test "$(cat .verifier-source-tree)" = "$VCS_TREE" \
+    && sha256sum --quiet --strict -c .verifier-source.sha256
+RUN npx prisma generate
+RUN ./tools/ops/verify-prisma-engine.sh
+
+LABEL org.opencontainers.image.title="systema-verifier" \
+      org.opencontainers.image.revision="$VCS_REF" \
+      org.systema.first-party-license.expression=MIT \
+      org.systema.first-party-license.scope=/app/LICENSE \
+      org.opencontainers.image.source-tree="$VCS_TREE"
+
+ENV NODE_ENV=test
+
+USER node
+
+CMD ["npm", "test"]

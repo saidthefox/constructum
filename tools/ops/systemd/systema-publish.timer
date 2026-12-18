@@ -1,0 +1,12 @@
+[Unit]
+Description=Publish verified Systema record cuts hourly
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=1h
+AccuracySec=2min
+Persistent=true
+Unit=systema-publish.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>website.quartermachines.systema-prod-witness</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__MAC_HOME__/.local/bin/systema-prod-witness</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>__MAC_HOME__</string>
+    <key>PATH</key>
+    <string>__MAC_HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>SYSTEMA_SOURCE_HOST</key>
+    <string>__SOURCE_HOST__</string>
+    <key>SYSTEMA_SIGNATURE_UPLOAD_HOST</key>
+    <string>__SIGNATURE_UPLOAD_HOST__</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+  <key>StandardOutPath</key>
+  <string>__MAC_HOME__/Library/Application Support/SystemaWitness/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>__MAC_HOME__/Library/Application Support/SystemaWitness/launchd-error.log</string>
+</dict>
+</plist>

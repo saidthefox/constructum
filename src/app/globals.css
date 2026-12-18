@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0c0b09;
+  --surface: #141311;
+  --surface-2: #1c1a17;
+  --border: #2a2620;
+  --border-dim: #1e1c18;
+  --text: #d4cec6;
+  --text-muted: #6b6560;
+  --text-dim: #8a8278;
+  --accent: #b08d57;
+  --accent-dim: #7a6240;
+  --link: #c4a872;
+  --status-accepted: #6a9e74;
+  --status-accepted-bg: rgba(74, 107, 82, 0.15);
+  --status-pending: #b08d57;
+  --status-pending-bg: rgba(107, 90, 53, 0.15);
+  --status-rejected: #9e6a6a;
+  --status-rejected-bg: rgba(107, 53, 53, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: normal;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-dim);
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+input, textarea, select {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  border-radius: 2px;
+  font-family: inherit;
+  font-size: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent-dim);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-muted);
+}
+
+button[type="submit"],
+.btn-primary {
+  background-color: transparent;
+  border: 1px solid var(--accent-dim);
+  color: var(--accent);
+  padding: 0.5rem 1.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+button[type="submit"]:hover,
+.btn-primary:hover {
+  background-color: var(--accent-dim);
+  color: var(--bg);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btn-ghost:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+
+.mono {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85em;
+  color: var(--text-dim);
+}
+
+.entry-card {
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  padding: 1.5rem;
+  transition: border-color 0.15s;
+}
+
+.entry-card:hover {
+  border-color: var(--border);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 1px;
+}
+
+.status-accepted {
+  background-color: var(--status-accepted-bg);
+  color: var(--status-accepted);
+  border: 1px solid rgba(74, 107, 82, 0.3);
+}
+
+.status-pending {
+  background-color: var(--status-pending-bg);
+  color: var(--status-pending);
+  border: 1px solid rgba(107, 90, 53, 0.3);
+}
+
+.status-rejected {
+  background-color: var(--status-rejected-bg);
+  color: var(--status-rejected);
+  border: 1px solid rgba(107, 53, 53, 0.3);
+}
+
+.type-label {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.rule::before,
+.rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.error-box {
+  background-color: var(--status-rejected-bg);
+  border: 1px solid rgba(107, 53, 53, 0.4);
+  color: var(--status-rejected);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+}

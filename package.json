@@ -1,0 +1,75 @@
+{
+  "name": "systema-constructum",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "prisma@5.22.0": true,
+    "unrs-resolver@1.12.2": true
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:stack": "vitest run --config vitest.stack.config.mts",
+    "test:integration:public-actor-migration": "bash tools/test-public-actor-migration.sh",
+    "test:integration:diagnostics-capability": "bash tools/test-diagnostics-capability.sh",
+    "verify": "bash tools/verify-systema.sh",
+    "verify:runtime": "bash tools/verify-systema.sh --runtime",
+    "verify:release": "bash tools/verify-systema.sh --runtime --stack --full --records --release-evidence --tier production",
+    "evidence:migrations": "tsx tools/capture-migration-evidence.ts",
+    "ops:check": "vitest run tools/__tests__/ops-copies.test.ts tools/__tests__/ops-hardening.test.ts tools/__tests__/forge-v3-prod-lifecycle.test.ts tools/__tests__/forge-v3-staging-lifecycle.test.ts tools/__tests__/forge-v3-mac-witness.test.ts tools/__tests__/forge-v3-prod-bridge.test.ts tools/__tests__/forge-v3-lifecycle-inspect.test.ts tools/__tests__/forge-v3-recover-attestation.test.ts tools/__tests__/forge-v3-mac-witness-target.test.ts",
+    "ruleset:build": "tsx tools/build-ruleset-artifact.ts",
+    "ruleset:check": "tsx tools/build-ruleset-artifact.ts --check",
+    "repair:vote-reasoning": "tsx tools/repair-vote-reasoning.ts",
+    "repair:vote-revisions": "tsx tools/repair-vote-revisions.ts",
+    "repair:gallery-projection": "tsx tools/reproject-gallery.ts",
+    "repair:authoritative-projection": "tsx tools/repair-authoritative-projection.ts",
+    "audit:vote-revisions": "tsx tools/audit-vote-revisions.ts",
+    "turn:provider": "tsx tools/mint-provider-turn.ts",
+    "witness:forge": "tsx tools/forge-v3-witness.ts",
+    "witness:attest": "tsx tools/forge-v3-attest.ts",
+    "witness:readback": "tsx tools/forge-v3-readback.ts",
+    "witness:calldata": "tsx tools/forge-v3-calldata.ts",
+    "witness:probe": "tsx tools/forge-v3-live-probe.ts",
+    "witness:lifecycle:inspect": "tsx tools/forge-v3-lifecycle-inspect.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@worldcoin/idkit-server": "^1.1.1",
+    "@worldcoin/minikit-js": "^2.0.3",
+    "jose": "^6.2.3",
+    "next": "16.3.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "siwe": "^3.0.0",
+    "tsx": "^4.19.0",
+    "viem": "^2.55.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.13.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.3",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.11"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

@@ -1,0 +1,36 @@
+[Unit]
+Description=Publish a verified and privacy-scanned production Systema record cut
+After=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-publisher
+Group=systema-publisher
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/publish
+Environment=SYSTEMA_PUBLISH_LEDGER=/var/backups/systema/status/publish/publish.log
+ExecStart=/usr/local/libexec/systema-release-exec publish-log.sh --tier production
+TimeoutStartSec=45min
+UMask=0022
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /opt/systema/verifiers /var/lib/systema/records/prod
+ReadWritePaths=/var/lib/systema/public /var/backups/systema/status/publish
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

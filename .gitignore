@@ -1,0 +1,78 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
+*.backup
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.log
+
+# credentials, local recovery material, and mutable record/runtime state
+keys/
+secrets/
+backups/
+events.jsonl
+rejections.jsonl
+projection-gaps.jsonl
+projection-gap-resolutions.jsonl
+v2-decisions.jsonl
+coin-assay-checkpoint.json
+judgment-projection-checkpoint.json
+graph-history-checkpoint.json
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# local dev docker-compose (has hardcoded dev credentials; real deployment is in homelab compose)
+docker-compose.yml
+
+# typescript
+*.tsbuildinfo
+
+# agent runtime profiles synced from the Mac (unison) — live agent data, not app source
+/profiles/
+._*
+
+# local sqlite scratch
+prisma/dev.db
+
+# Python operator-script caches
+__pycache__/
+*.py[cod]

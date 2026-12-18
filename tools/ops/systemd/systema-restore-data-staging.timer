@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore-drill Systema staging data artifacts weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 09:20:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+Unit=systema-restore-data@staging.service
+
+[Install]
+WantedBy=timers.target

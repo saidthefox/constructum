@@ -1,0 +1,34 @@
+[Unit]
+Description=Deliver a Systema operational failure alert for %i
+StartLimitIntervalSec=15min
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+Restart=on-failure
+RestartSec=1min
+User=systema-ops-alert
+Group=systema-ops-alert
+LoadCredential=webhook:/etc/systema/credentials/alert/webhook
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/alerts
+ExecStart=/usr/local/libexec/systema-ops-alert %i
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/backups/systema/status/alerts
+MemoryMax=128M
+TasksMax=32
+CPUQuota=25%

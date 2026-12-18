@@ -1,0 +1,74 @@
+[
+  {
+    "case": "plain",
+    "part": "scope",
+    "standing": "Made to keep records.",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "a line break with spaces around it",
+    "part": "scope",
+    "standing": "Made to keep\n   records.",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "CRLF",
+    "part": "scope",
+    "standing": "Made to keep\r\nrecords.",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "guillemets inside",
+    "part": "formal",
+    "standing": "res «melior»",
+    "tail": "The formal stands as: «res ‹melior›»."
+  },
+  {
+    "case": "examples",
+    "part": "examples",
+    "standing": "e.g.: Levi's 501 jeans; Dickies 874 work pants",
+    "tail": "The examples clause stands as: «e.g.: Levi's 501 jeans; Dickies 874 work pants»."
+  },
+  {
+    "case": "U+FEFF at both ends (JavaScript whitespace)",
+    "part": "scope",
+    "standing": "﻿Made to keep records.﻿",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "U+0085 at both ends (not JavaScript whitespace)",
+    "part": "scope",
+    "standing": "Made to keep records.",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "U+001C at both ends (not JavaScript whitespace)",
+    "part": "scope",
+    "standing": "\u001cMade to keep records.\u001c",
+    "tail": "The scope stands as: «\u001cMade to keep records.\u001c»."
+  },
+  {
+    "case": "U+00A0 and U+3000 at the ends",
+    "part": "scope",
+    "standing": " Made to keep records.　",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "U+0085 beside a line break",
+    "part": "scope",
+    "standing": "Made to keep\nrecords.",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "U+2028 line separator",
+    "part": "scope",
+    "standing": "Made to keep records.",
+    "tail": "The scope stands as: «Made to keep records.»."
+  },
+  {
+    "case": "a tab beside a line break",
+    "part": "horizon",
+    "standing": "centuries\t\n",
+    "tail": "The horizon stands as: «centuries»."
+  }
+]

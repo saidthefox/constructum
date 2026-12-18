@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore-drill Systema staging data and database envelope key monthly
+
+[Timer]
+OnCalendar=*-*-15 08:35:00 UTC
+RandomizedDelaySec=30min
+Persistent=true
+Unit=systema-restore-full-staging.service
+
+[Install]
+WantedBy=timers.target

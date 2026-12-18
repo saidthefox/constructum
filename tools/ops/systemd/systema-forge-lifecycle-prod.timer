@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconcile the Systema production Forge lifecycle
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+Persistent=true
+Unit=systema-forge-lifecycle-prod.service
+
+[Install]
+WantedBy=timers.target

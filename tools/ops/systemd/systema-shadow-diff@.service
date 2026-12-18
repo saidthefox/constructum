@@ -1,0 +1,39 @@
+[Unit]
+Description=Compare Systema %i fold with its live projection at one canonical cursor
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-diagnostics-%i
+Group=systema-diagnostics-%i
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/shadow-diff/%i
+Environment=SYSTEMA_SHADOW_DIFF_REPORT_ROOT=/var/backups/systema/shadow-diff
+LoadCredential=database-url:/etc/systema/credentials/diagnostics/database-url-%i
+ExecStart=/usr/local/libexec/systema-release-exec shadow-diff.sh %i
+TimeoutStartSec=1h
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=127.0.0.0/8
+IPAddressAllow=::1/128
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/%i
+ReadWritePaths=/var/backups/systema/status/shadow-diff/%i /var/backups/systema/shadow-diff/%i
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

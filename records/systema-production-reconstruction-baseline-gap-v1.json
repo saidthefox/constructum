@@ -1,0 +1,32 @@
+{
+  "schema": "systema.reconstruction-baseline.v1",
+  "environment": "production",
+  "status": "gap",
+  "dumpSha256": "9f552cc11d9f81108a6e41a4e751909a6aaadc8767a068b120b42819f4131ec8",
+  "capturedAt": "2026-08-16T03:50:03.188Z",
+  "genesis": {
+    "seq": 0,
+    "ts": "2026-08-16T17:13:50.190Z",
+    "eventHash": "1a5bbf1d05ba66b8852ef746654a907428f6ad29a7ad8ccb018bd7df17b52a0b",
+    "stateFileSha256": "3c8535b769822a659361249a3f0f30eddddd6074374e65ca488e37e952654d42",
+    "stateHash": "9198b786a789bc8d48623a07207b5e013fc01fb3ebf66e6c9e3a336982ef1517"
+  },
+  "contents": {
+    "preserves": [
+      "pre-genesis-prose",
+      "pre-genesis-audit-evidence",
+      "snapshot-vote-prose",
+      "authentication-and-custodial-control-plane"
+    ],
+    "excludes": [
+      "event-era-authoritative-projections",
+      "projection-cursor-after-genesis"
+    ]
+  },
+  "gap": {
+    "from": "2026-08-16T03:50:03.188Z",
+    "to": "2026-08-16T17:13:50.190Z",
+    "reason": "The nearest retained production database dump predates canonical snapshot genesis by approximately thirteen hours; its missing prose, vote reasoning, identity, and control-plane changes cannot be inferred safely from genesis-state.json.",
+    "requiredArtifact": "A sealed database baseline at the canonical genesis cut, or an independently reviewed gap supplement containing only the intervening non-reconstructible prose/audit/control-plane rows and explicitly excluding event-era authoritative projections."
+  }
+}

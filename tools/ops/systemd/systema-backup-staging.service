@@ -1,0 +1,36 @@
+[Unit]
+Description=Create an optional verified Systema staging recovery generation
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-backup
+Group=systema-backup
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/backup
+Environment=SYSTEMA_BACKUP_LEDGER=/var/backups/systema/status/backup/staging.log
+LoadCredential=backup-db-password-staging:/etc/systema/credentials/backup/backup-db-password-staging
+ExecStart=/usr/local/libexec/systema-release-exec backup-systema.sh --environment staging
+TimeoutStartSec=2h
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/staging /var/lib/systema/chain/staging-archive
+ReadWritePaths=/var/backups/systema/recovery /var/backups/systema/status/backup
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

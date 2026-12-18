@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconcile the Systema staging Forge lifecycle
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+Persistent=true
+Unit=systema-forge-lifecycle-staging.service
+
+[Install]
+WantedBy=timers.target

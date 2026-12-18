@@ -1,0 +1,180 @@
+{
+  "from": "app core (src/core) and lib/oneFiling.ts, read in the Node 24 verify image",
+  "shapes": {
+    "EXAMPLES_SHAPE": "e.g.: <example>; <example>[; ...] [| not: <near-miss>[; ...]]",
+    "TRAILER_SHAPE_A17": "[formal: <latin> | substrate: mind|behavior|matter | horizon: a moment|hours|a life|generations|centuries|as-long-as-us | explicit: yes|no]",
+    "TRAILER_SHAPE_A16": "[formal: <latin> | substrate: mind|behavior|matter | horizon: a moment|hours|a life|generations|centuries|as-long-as-us | explicit: yes|no | epoch: 0.NN]"
+  },
+  "words": {
+    "TRAILER_EPOCH_DROPPED": "Law 6: the trailer no longer carries an epoch — drop \"| epoch: 0.NN\"",
+    "NEAR_MISS_AFTER_SEMICOLON": "Law 6b: a near-miss follows \"| not:\", not \"; not:\" — write: e.g.: A; B | not: X",
+    "ATTESTED_REPLACE_REFUSED": "attested: a raid can only strike; use CORRECT for a part, or STRIKE with coins",
+    "REPLACE_ONLY_CORRECTS": "REPLACE refused: the successor changes only the examples or the trailer — use CORRECT for one part (Law 30, Amendment 17)",
+    "ONE_FILING_NEEDS_DEFINITION": "an entry is filed with its first definition, as one filing (Law 5; Amendment 17) — file it with its definition: the body, ending with its Law 6b examples clause and its Law 6 trailer",
+    "ONE_FILING_NOT_OPEN": "the one filing is not open yet: this record's ruleset cannot take an entry and its definition in one call (Amendment 17 Part K item 8; keeper's decision 43) — file the entry with POST /api/entries (no definitionBody), then its definition with POST /api/definitions; nothing was recorded or charged",
+    "TONGUE_MISSING": "a separately filed label declares its tongue (Law 39): give the label's language code, e.g. `en`"
+  },
+  "lawEdgeTypes": [
+    "DERIVED_FROM",
+    "DEPENDS_ON",
+    "SERVES",
+    "INSTANCE_OF",
+    "CONTAINS",
+    "NAME_COLLISION_WITH",
+    "SAME_CONSTRUCT_AS"
+  ],
+  "retiredEdgeTypes": [
+    {
+      "edgeType": "EXPLICIT_FORM_OF",
+      "door": "edge type EXPLICIT_FORM_OF is retired: no law defines it (Section III) — file one of the types the laws define: DERIVED_FROM, DEPENDS_ON, SERVES, INSTANCE_OF, CONTAINS, NAME_COLLISION_WITH, SAME_CONSTRUCT_AS (Amendment 17)"
+    },
+    {
+      "edgeType": "SUPERSEDES",
+      "door": "edge type SUPERSEDES is retired: no law defines it (Section III) — file one of the types the laws define: DERIVED_FROM, DEPENDS_ON, SERVES, INSTANCE_OF, CONTAINS, NAME_COLLISION_WITH, SAME_CONSTRUCT_AS (Amendment 17)"
+    }
+  ],
+  "tongue": [
+    {
+      "case": "missing",
+      "input": null,
+      "refused": true,
+      "door": "a separately filed label declares its tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "empty",
+      "input": "",
+      "refused": true,
+      "door": "a separately filed label declares its tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "region",
+      "input": "pt-BR",
+      "refused": true,
+      "door": "a label's tongue is the language alone, without a region or a script (Law 39): write the language alone: `pt` (Amendment 17)"
+    },
+    {
+      "case": "script",
+      "input": "zh-Hant",
+      "refused": true,
+      "door": "a label's tongue is the language alone, without a region or a script (Law 39): write the language alone: `zh` (Amendment 17)"
+    },
+    {
+      "case": "region, underscore",
+      "input": "en_US",
+      "refused": true,
+      "door": "a label's tongue is the language alone, without a region or a script (Law 39): write the language alone: `en` (Amendment 17)"
+    },
+    {
+      "case": "extended language subtag",
+      "input": "zh-yue",
+      "refused": true,
+      "door": "a label's tongue is the language alone, and BCP 47 writes an extended language subtag as its own language (Law 39): write the language alone: `yue` (Amendment 17)"
+    },
+    {
+      "case": "deprecated code",
+      "input": "iw",
+      "refused": true,
+      "door": "`iw` is deprecated in the IANA Language Subtag Registry (File-Date 2024-05-16), which prefers `he` (Law 39): write the language alone: `he` (Amendment 17)"
+    },
+    {
+      "case": "grandfathered tag",
+      "input": "i-klingon",
+      "refused": true,
+      "door": "`i-klingon` is a tag the IANA Language Subtag Registry (File-Date 2024-05-16) replaces with `tlh` (Law 39): write the language alone: `tlh` (Amendment 17)"
+    },
+    {
+      "case": "no linguistic content",
+      "input": "zxx",
+      "refused": true,
+      "door": "`zxx` is the registry's code for no linguistic content, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "several languages",
+      "input": "mul",
+      "refused": true,
+      "door": "`mul` is the registry's code for several languages, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "undetermined",
+      "input": "und",
+      "refused": true,
+      "door": "`und` is the registry's code for an undetermined language, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "uncoded",
+      "input": "mis",
+      "refused": true,
+      "door": "`mis` is the registry's code for an uncoded language, and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "private use",
+      "input": "qaa",
+      "refused": true,
+      "door": "`qaa` is a private-use code (qaa–qtz), and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "private use, upper bound",
+      "input": "qtz",
+      "refused": true,
+      "door": "`qtz` is a private-use code (qaa–qtz), and a label binds a word in one real tongue (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "not listed",
+      "input": "xx",
+      "refused": true,
+      "door": "`xx` is not a language code the IANA Language Subtag Registry lists (File-Date 2024-05-16); a label's tongue is the primary language subtag of BCP 47, two or three letters (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "not a code",
+      "input": "english",
+      "refused": true,
+      "door": "`english` is not a language code the IANA Language Subtag Registry lists (File-Date 2024-05-16); a label's tongue is the primary language subtag of BCP 47, two or three letters (Law 39): give the label's language code, e.g. `en` (Amendment 17)"
+    },
+    {
+      "case": "accepted",
+      "input": "en",
+      "refused": false,
+      "door": null
+    },
+    {
+      "case": "accepted, case folded",
+      "input": "EN",
+      "refused": false,
+      "door": null
+    },
+    {
+      "case": "accepted, three letters",
+      "input": "haw",
+      "refused": false,
+      "door": null
+    },
+    {
+      "case": "accepted, Latin",
+      "input": "la",
+      "refused": false,
+      "door": null
+    }
+  ],
+  "door": [
+    {
+      "case": "four fields with the clause",
+      "body": "… taught as a basic category of dress.\ne.g.: Levi's 501 jeans; Dickies 874 work pants | not: the Scottish kilt\n[formal: bracae | substrate: matter | horizon: generations | explicit: yes]",
+      "door": null
+    },
+    {
+      "case": "an epoch still carried",
+      "body": "… taught as a basic category of dress.\ne.g.: Levi's 501 jeans; Dickies 874 work pants | not: the Scottish kilt\n[formal: bracae | substrate: matter | horizon: generations | explicit: yes | epoch: 0.01]",
+      "door": "Law 6: the trailer no longer carries an epoch — drop \"| epoch: 0.NN\" (Amendment 17)"
+    },
+    {
+      "case": "no clause",
+      "body": "… taught as a basic category of dress. [formal: bracae | substrate: matter | horizon: generations | explicit: yes]",
+      "door": "a definition names at least 2 real instances of what it carves in the Law 6b examples clause, immediately before its Law 6 trailer: e.g.: <example>; <example>[; ...] [| not: <near-miss>[; ...]] (Amendment 17)"
+    },
+    {
+      "case": "a near-miss after ;",
+      "body": "… dress.\ne.g.: Levi's 501 jeans; Dickies 874 work pants; not: the Scottish kilt\n[formal: bracae | substrate: matter | horizon: generations | explicit: yes]",
+      "door": "Law 6b: a near-miss follows \"| not:\", not \"; not:\" — write: e.g.: A; B | not: X (Amendment 17)"
+    }
+  ]
+}

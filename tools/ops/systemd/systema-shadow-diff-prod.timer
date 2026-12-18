@@ -1,0 +1,11 @@
+[Unit]
+Description=Run daily production Systema shadow parity diagnostic
+
+[Timer]
+OnCalendar=*-*-* 05:15:00 UTC
+RandomizedDelaySec=4min
+Persistent=true
+Unit=systema-shadow-diff@prod.service
+
+[Install]
+WantedBy=timers.target

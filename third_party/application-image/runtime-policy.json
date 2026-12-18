@@ -1,0 +1,199 @@
+{
+  "schema": "systema.runtime-compliance-policy.v2",
+  "target": {
+    "os": "linux",
+    "architecture": "amd64",
+    "libc": "glibc",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "baseImage": "node:24-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553"
+  },
+  "expectedPackageCount": 65,
+  "expectedRosterSha256": "a4ff1ff8e0cfdc03cc028d6b28d82bd1db198fc40057a728a9a62970a2135657",
+  "expectedLegalFileCount": 187,
+  "expectedLegalFileRosterSha256": "43c80ef2f3ee156adfc277de861fda285edbf586d31d085fdcb76296a3adb3fe",
+  "expectedEmbeddedManifestCount": 452,
+  "expectedEmbeddedManifestRosterSha256": "794875d8fb13a7691d0b4fc30cfdd230f52fa4a14e8b90a24d379c3e27d5af87",
+  "expectedGeneratedArtifactCount": 1,
+  "expectedGeneratedArtifactRosterSha256": "57e378b55eecea01dec53a9fb3a7b180cfa4a6e91d134c453a554bb2096f7d44",
+  "allowedLicenseExpressions": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC-BY-4.0",
+    "ISC",
+    "MIT"
+  ],
+  "allowedEmbeddedLicenseExpressions": [
+    "Apache-2.0",
+    "BlueOak-1.0.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT"
+  ],
+  "excludedRuntimePackages": [
+    {
+      "path": "node_modules/sharp",
+      "name": "sharp",
+      "version": "0.35.4",
+      "license": "Apache-2.0",
+      "integrity": "sha512-n++8XWcj+jCOr2IOl7h8LbKnGBDY4aPbmprMONBNFdn0ImXqpGVv5zliDs0V9HbmbCQLpbuo2ej9rAoOQTvMDA==",
+      "reason": "The application has no image-optimizer call site; its optional native runtime and bundled libvips are deliberately not conveyed."
+    },
+    {
+      "path": "node_modules/@img/colour",
+      "name": "@img/colour",
+      "version": "1.1.0",
+      "license": "MIT",
+      "integrity": "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==",
+      "reason": "Orphaned after the optional Sharp runtime is removed."
+    },
+    {
+      "path": "node_modules/@img/sharp-libvips-linux-x64",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.3",
+      "license": "LGPL-3.0-or-later",
+      "integrity": "sha512-4vKmvAst9nrowcqquKFAyZJUDolUaIp8uRiN0mWFguJ1IplC9/pitXtlnnlU4aa/eJw3J7i67V+pwUL+wZGdsA==",
+      "reason": "LGPL prebuilt library is unused and deliberately not conveyed."
+    },
+    {
+      "path": "node_modules/@img/sharp-libvips-linuxmusl-x64",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.3",
+      "license": "LGPL-3.0-or-later",
+      "integrity": "sha512-fj8Mv0HHfD1Rr+4I68+3agJynxDWtBFgicTbSOb9Bke6pIwzGcJ+RX/yHjmiEGFMCavY/dxvem7MyNaJF+wDiw==",
+      "reason": "Wrong-libc LGPL prebuilt library is unused and deliberately not conveyed."
+    },
+    {
+      "path": "node_modules/@img/sharp-linux-x64",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.4",
+      "license": "Apache-2.0",
+      "integrity": "sha512-9qvvEAuk8k89TfWUoX2htWjbAMX8p+NxCppjpcg5k6xMsjhBQPTsoIh36h9Qde4WRuGpJeYnOjdosDn/cnv+OA==",
+      "reason": "Native Sharp binding is unused and deliberately not conveyed."
+    },
+    {
+      "path": "node_modules/@img/sharp-linuxmusl-x64",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.4",
+      "license": "Apache-2.0",
+      "integrity": "sha512-f+eZJZIQNEEd26RPSW+76chwOf1XtA2Y/O+5ocVyLliHkeih3e+jhLVBdNTd2rS3IbNXK8+ug93Vf5ZXtF5Lxg==",
+      "reason": "Wrong-libc native Sharp binding is unused and deliberately not conveyed."
+    }
+  ],
+  "excludedEmbeddedPayloads": [
+    {
+      "path": "node_modules/next/dist/compiled/@vercel/og",
+      "ownerPackagePath": "node_modules/next",
+      "ownerName": "next",
+      "ownerVersion": "16.3.3",
+      "ownerIntegrity": "sha512-tuRTx1nQ/yVw83cwJBo9F+njGUgMn3UHQycreWHB8XsStvvAh1AthbI8/4IpKnFaF58F+iSiHejYOlMQ/eq83g==",
+      "name": "@vercel/og",
+      "version": "0.11.1",
+      "license": "MPL-2.0",
+      "manifestSha256": "9a36609740a2b848fe40672bf9bb8805542196fd5ec3722535cf619dbbd15f2a",
+      "fileCount": 12,
+      "treeSha256": "f69e680d348bed99df8c059a3443912e9505c6f704afbeff9ae1b439871c0ef0",
+      "reason": "The application has no next/og, ImageResponse, Open Graph image-route, or Twitter image-route feature. The exact compiled renderer and WASM payload are removed rather than conveyed without a corresponding-source boundary."
+    }
+  ],
+  "prunedFeatureAudit": {
+    "requiredText": [
+      {
+        "path": "next.config.ts",
+        "includes": "images: { unoptimized: true }"
+      }
+    ],
+    "forbiddenSourceStrings": [
+      "next/image",
+      "/_next/image",
+      "sharp",
+      "next/og",
+      "@vercel/og",
+      "ImageResponse"
+    ],
+    "forbiddenSourcePathFragments": [
+      "opengraph-image",
+      "twitter-image"
+    ]
+  },
+  "generatedArtifactTrees": [
+    {
+      "path": "node_modules/.prisma",
+      "producerPackagePath": "node_modules/@prisma/client",
+      "producerName": "@prisma/client",
+      "producerVersion": "5.22.0",
+      "producerIntegrity": "sha512-M0SVXfyHnQREBKxCgyo7sffrKttwE6R8PMq330MIUF0pTwjUhLbW84pFDlf06B27XyCR++VtjugEnIHdr07SVA==",
+      "expectedFileCount": 13,
+      "expectedTreeSha256": "57d6178e33bfd6ceeb7c45d685c819c7c3c89db1b58177c7e7501d54bfb6d1ac",
+      "expectedPackageManifests": [
+        {
+          "path": "client/package.json",
+          "sha256": "cf7699330b85b09be749ff460ef164b32792047566b4ac8cee83de1ee11fa4b9",
+          "name": "prisma-client-211ad095423af6c1346c383f23fabaf16d98914fda9d74dc0b8d56173a18fdf6",
+          "version": "5.22.0",
+          "license": null
+        }
+      ],
+      "exactCopies": [
+        {
+          "path": "client/libquery_engine-debian-openssl-3.0.x.so.node",
+          "sourcePath": "node_modules/@prisma/engines/libquery_engine-debian-openssl-3.0.x.so.node",
+          "sha256": "35860a5c0fb2f79e7b38c40747c4d212318d97e1910ca528b133c802716de0b8"
+        }
+      ],
+      "reason": "Prisma generates this hidden runtime tree from the reviewed schema and exact @prisma/client package. Its full tree is hash-bound and its native engine must be byte-identical to the separately inventoried @prisma/engines payload."
+    }
+  ],
+  "licenseFallbacks": {
+    "node_modules/@esbuild/linux-x64": {
+      "packagePath": "node_modules/esbuild",
+      "file": "LICENSE.md"
+    },
+    "node_modules/@next/env": {
+      "packagePath": "node_modules/next",
+      "file": "license.md"
+    },
+    "node_modules/@next/swc-linux-x64-gnu": {
+      "packagePath": "node_modules/next",
+      "file": "license.md"
+    },
+    "node_modules/@next/swc-linux-x64-musl": {
+      "packagePath": "node_modules/next",
+      "file": "license.md"
+    },
+    "node_modules/@spruceid/siwe-parser": {
+      "staticFile": "third_party/application-image/licenses/siwe-Apache-2.0.txt"
+    },
+    "node_modules/@worldcoin/idkit-server": {
+      "staticFile": "third_party/application-image/licenses/idkit-MIT.txt"
+    },
+    "node_modules/@worldcoin/minikit-js": {
+      "staticFile": "third_party/application-image/licenses/minikit-js-MIT.txt"
+    },
+    "node_modules/client-only": {
+      "packagePath": "node_modules/react",
+      "file": "LICENSE"
+    },
+    "node_modules/siwe": {
+      "staticFile": "third_party/application-image/licenses/siwe-Apache-2.0.txt"
+    }
+  },
+  "requiredBaseNotices": [
+    {
+      "path": "/usr/local/LICENSE",
+      "sha256": "5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777f14c62ace"
+    },
+    {
+      "path": "/usr/local/lib/node_modules/npm/LICENSE",
+      "sha256": "7610d223851f421d315df5e77974f1c68a04b97e02060e5bbbcf13d95e3ca257"
+    },
+    {
+      "path": "/opt/yarn-v1.22.22/LICENSE",
+      "sha256": "ae09761b5d27e237571245437653b483bbb85de3cc64b802e8ef47d03aabec1e"
+    }
+  ]
+}

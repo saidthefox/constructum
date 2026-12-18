@@ -1,0 +1,42 @@
+{
+  "verdict": true,
+  "headSeq": 28709,
+  "tally": {
+    "DEFINITION: rejected before the genesis, the record holds no ruling (its entry fell too)": 79,
+    "DEFINITION: rejected before the genesis, the record holds no ruling (its entry stands)": 130,
+    "DEFINITION: struck with its entry (filed before the genesis, fell after it)": 7,
+    "DEFINITION: rejected by a ruling (quorum.v1.challenge)": 1,
+    "EDGE: rejected before the genesis, the record holds no ruling (its entry stands)": 3118,
+    "EDGE: rejected before the genesis, the record holds no ruling (its entry fell too)": 342,
+    "EDGE: rejected by a ruling (quorum.v1.challenge)": 21,
+    "EDGE: orphaned, its entry standing (filed before the genesis, fell after it)": 56,
+    "EDGE: rejected by a ruling (court.challenge)": 1,
+    "EDGE: struck with its entry (filed before the genesis, fell after it)": 13,
+    "EDGE: rejected by a ruling (quorum.v1)": 880,
+    "LABEL: struck with its entry (filed before the genesis, fell after it)": 3,
+    "EDGE: orphaned, its entry standing (filed in the event era)": 56,
+    "EDGE: REJECTED, no ruling, its entry standing (filed in the event era)": 7,
+    "DEFINITION: rejected by a ruling (quorum.v1)": 20,
+    "DEFINITION: struck with its entry (filed in the event era)": 4,
+    "EDGE: struck with its entry (filed in the event era)": 11,
+    "DEFINITION: rejected by a ruling (coherence.v1)": 9,
+    "DEFINITION: voided with its entry (filed in the event era)": 33,
+    "EDGE: voided with its entry (filed in the event era)": 38,
+    "EDGE: rejected by a ruling (quorum.v1.collision)": 12,
+    "EDGE: rejected by a ruling (coherence.v1)": 1,
+    "LABEL: rejected by a ruling (quorum.v1)": 1,
+    "LABEL: voided with its entry (filed in the event era)": 1,
+    "EDGE: rejected by a ruling (quorum.v1.sealed)": 219,
+    "DEFINITION: rejected by a ruling (quorum.v1.sealed)": 5,
+    "EDGE: rejected by a ruling (quorum.v1.sealed.collision)": 1
+  },
+  "odd": [
+    "cmswnwucp009k102dgjw5d7io EDGE INSTANCE_OF filedSeq 186",
+    "gcaac531e790ada79068e6b49 EDGE INSTANCE_OF filedSeq 4460",
+    "gdd26be3a2fa2390023290e90 EDGE INSTANCE_OF filedSeq 8540",
+    "g086ef83d6264e178409b82fc EDGE INSTANCE_OF filedSeq 10452",
+    "gafb0c94fdb117b47ebd7a95a EDGE INSTANCE_OF filedSeq 15367",
+    "gd5191839757c85ae0b53ceba EDGE INSTANCE_OF filedSeq 27227",
+    "gead1a6daf146a3450a8732e2 EDGE INSTANCE_OF filedSeq 27228"
+  ]
+}

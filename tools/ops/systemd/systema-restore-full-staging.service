@@ -1,0 +1,45 @@
+[Unit]
+Description=Restore-drill Systema staging data and its isolated database envelope capability
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-backup
+Group=systema-backup
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/restore-full
+Environment=HOME=/var/lib/systema/restore
+Environment=XDG_RUNTIME_DIR=/run/systema/restore
+RuntimeDirectory=systema/restore
+RuntimeDirectoryMode=0700
+StateDirectory=systema/restore
+StateDirectoryMode=0700
+Delegate=yes
+LoadCredential=chainkey-master-staging:/etc/systema/credentials/restore-full/chainkey-master-staging
+ExecStart=/usr/local/libexec/systema-release-exec restore-drill-systema.sh --environment staging
+TimeoutStartSec=3h
+UMask=0077
+NoNewPrivileges=false
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=false
+ProtectKernelTunables=false
+ProtectKernelModules=false
+ProtectKernelLogs=false
+ProtectControlGroups=false
+RestrictNamespaces=false
+RestrictRealtime=false
+RestrictSUIDSGID=false
+LockPersonality=false
+# Rootless Podman must execute the setuid newuidmap/newgidmap helpers, and the bounding set survives
+# into the container's user namespace, where the runtime mounts its root: measured on 2026-09-15, the
+# smallest set in which `podman info` succeeds here is these four. The service itself runs unprivileged
+# with no capabilities, and SYS_ADMIN inside that namespace is namespaced, not host root.
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_DAC_OVERRIDE CAP_SYS_ADMIN
+ReadOnlyPaths=/opt/systema/releases /var/backups/systema/recovery /var/lib/systema/scratch/replica
+ReadWritePaths=/var/lib/systema/scratch/restore /var/backups/systema/status/restore-full
+MemoryMax=3G
+TasksMax=384
+CPUQuota=200%

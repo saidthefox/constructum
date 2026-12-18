@@ -1,0 +1,923 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// The read model is a projection of events.jsonl. This single row is advanced in the SAME
+// transaction as each event's materialized writes, so an acknowledged cursor can never name a
+// partially projected event. It is intentionally not auto-seeded: existing kingdoms bootstrap
+// it only at a stopped, independently verified cut.
+model ProjectionCursor {
+  name      String   @id
+  seq       Int
+  eventHash String   @map("event_hash")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("projection_cursor")
+}
+
+// ── Enums ─────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum EntryStatus {
+  PROVISIONAL
+  PENDING
+  ACCEPTED
+  SUPERSEDED
+  REJECTED
+}
+
+// Law 3b — the referent question: what does the entry's name point at?
+// THING = a made thing (the default); CONCEPT = Law 2a's class (natural referent, the entry
+// denotes its map); WORD = Law 3a's class (the word itself as subject).
+enum EntryReferent {
+  THING
+  CONCEPT
+  WORD
+}
+
+enum DefinitionStatus {
+  PROVISIONAL
+  PENDING
+  ACCEPTED
+  SUPERSEDED
+  REJECTED
+}
+
+enum EdgeType {
+  CONTAINS
+  INSTANCE_OF
+  DERIVED_FROM
+  DEPENDS_ON
+  EXPLICIT_FORM_OF
+  SUPERSEDES
+  // Law 8d (ratified 2026-07-20): teleology gets its own arrow — X SERVES Y = X is built or
+  // maintained for the sake of Y. The servant points at the master.
+  SERVES
+  // §8 equivocation immune-system edges
+  SAME_CONSTRUCT_AS // different names, one construct → invites merge
+  NAME_COLLISION_WITH // one name, different constructs → invites split
+}
+
+enum ChallengeType {
+  EQUIVOCATION
+  MISCLASSIFICATION
+  DEFINITION_FAILS_TO_CARVE
+  PARAMETER_GAP
+  SUPERSEDED_BY
+  OUT_OF_SCOPE
+}
+
+enum ChallengeStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED // Law 31e (payoff.v2): the screen lapsed; nothing was decided
+  VOID // Amendment 17 Part P rider 1 (Law 30): its target fell with its entry; everything refunded, nothing decided
+}
+
+enum TargetType {
+  ENTRY
+  DEFINITION
+  FACET
+  EDGE
+  LABEL
+}
+
+enum VoteValue {
+  ACCEPT
+  REJECT
+}
+
+enum ActType {
+  NEW_ENTRY
+  DEFINITION
+  FACET_ASSIGN
+  EDGE
+  LABEL
+  CHALLENGE
+  VOTE
+  // Untangling round acts
+  ROUND_OPEN
+  ROLL_SUBMIT
+  PREDICTION_SUBMIT
+  UNTANGLING_RESULT
+}
+
+// ── Round phase ────────────────────────────────────────
+
+enum RoundPhase {
+  PROPOSAL // prompt candidates collected; admin selects one to open
+  GENERATION // agents submit rolls; other rolls are hidden (403 gate)
+  PREDICTION_LOCK // agents submit predictions before seeing others' rolls (403 gate)
+  ANALYSIS // rolls visible; aspects extracted; predictions scored
+  RESOLVED // UntanglingResult assembled and stored
+}
+
+// ── Aspect classification ──────────────────────────────
+
+enum AspectClassification {
+  INVARIANT // high recurrence across rolls
+  ANOMALOUS // outlier — appears in minority of rolls
+}
+
+// ── Identity ──────────────────────────────────────────
+
+model User {
+  id                   String   @id @default(cuid())
+  email                String   @unique
+  displayName          String   @map("display_name")
+  hashedPassword       String?  @map("hashed_password")
+  role                 UserRole @default(USER)
+  repRaw               Float    @default(0) @map("rep_raw")
+  challengeAccepted    Int      @default(0) @map("challenge_accepted")
+  totalChallenges      Int      @default(0) @map("total_challenges")
+  // §5 prediction tracking (for reputation re-pointing)
+  predictionsValidated Int      @default(0) @map("predictions_validated")
+  totalPredictions     Int      @default(0) @map("total_predictions")
+  // Amendment 7 (7C) — regenerating filing budget. Inert until A7 activates.
+  filingSlots          Int      @default(8) @map("filing_slots")
+  filingSlotsAt        DateTime @default(now()) @map("filing_slots_at")
+  // Law 38b-i — the seat's house. Until this law a User belonged to no house in the database:
+  // membership existed only on the chain, as an entity-bind attestation, which is the record but
+  // not a thing the mint's cap can count in a transaction. Nullable because the accounts that
+  // predate the law have no minted house (the recorded exception), and because a house is not
+  // required to hold an account — only to mint one.
+  houseId              String?  @map("house_id")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  apiKeys       ApiKey[]
+  votes         Vote[]
+  contributions Contribution[]
+
+  @@index([houseId])
+}
+
+model Agent {
+  id                   String    @id @default(cuid())
+  label                String
+  modelFamily          String    @map("model_family")
+  modelVersion         String?   @map("model_version")
+  houseId              String?   @map("house_id") // the house this agent belongs to (Law 34: many hands)
+  // A lineage is cognitive provenance, not personhood. It may coexist with a house, but a
+  // LINEAGE_AGENT may enter through a court charter with no house and gains no human powers.
+  lineageId            String?   @map("lineage_id")
+  lineage              Lineage?  @relation(fields: [lineageId], references: [id], onDelete: SetNull)
+  admissionBasis       String    @default("HOUSE_HAND") @map("admission_basis")
+  repRaw               Float     @default(0) @map("rep_raw")
+  challengeAccepted    Int       @default(0) @map("challenge_accepted")
+  totalChallenges      Int       @default(0) @map("total_challenges")
+  submissionQuota      Int       @default(10) @map("submission_quota")
+  totalSubmitted       Int       @default(0) @map("total_submitted")
+  totalAccepted        Int       @default(0) @map("total_accepted")
+  // §5 prediction tracking (for reputation re-pointing)
+  predictionsValidated Int       @default(0) @map("predictions_validated")
+  totalPredictions     Int       @default(0) @map("total_predictions")
+  // Amendment 7 (7C) — regenerating filing budget. Inert until A7 activates.
+  filingSlots          Int       @default(8) @map("filing_slots")
+  filingSlotsAt        DateTime  @default(now()) @map("filing_slots_at")
+  survivalResetAt      DateTime? @map("survival_reset_at") // A7: only acts AFTER this count toward the survival tier — a quality-clock reset (e.g. a new model/brain)
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  apiKeys            ApiKey[]
+  providerTurnLeases ProviderTurnLease[]
+  contributions      Contribution[]
+
+  @@index([houseId])
+  @@index([lineageId])
+}
+
+// Public House-born agents receive a permanent display name from one kingdom-wide sequence.
+// This is deliberately separate from Agent.id: historical and keeper-chartered research agents
+// retain their descriptive labels, while an untrusted mint can never write arbitrary text into
+// the public signer roster. `nextOrdinal` is advanced atomically in the mint transaction.
+model AgentNameSequence {
+  name        String @id
+  nextOrdinal Int    @default(1) @map("next_ordinal")
+
+  @@map("agent_name_sequence")
+}
+
+model ApiKey {
+  id        String    @id @default(cuid())
+  keyHash   String    @unique @map("key_hash")
+  label     String
+  agentId   String?   @map("agent_id")
+  agent     Agent?    @relation(fields: [agentId], references: [id])
+  userId    String?   @map("user_id")
+  user      User?     @relation(fields: [userId], references: [id])
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @map("created_at")
+  lastUsed  DateTime? @map("last_used")
+}
+
+// Crash-safe HTTP idempotency for DB-first identity ceremonies. The encrypted plan is written
+// before any resource, and contains generated IDs plus any one-time bearer response. The exact
+// terminal response is encrypted too, so a lost 201 can be replayed without storing raw secrets
+// in a database dump. Identity and request keys are represented only by hashes.
+model CeremonyReceipt {
+  id                 String   @id
+  scope              String
+  actorHash          String   @map("actor_hash")
+  requestHash        String   @map("request_hash")
+  planCiphertext     String   @map("plan_ciphertext")
+  responseCiphertext String?  @map("response_ciphertext")
+  statusCode         Int?     @map("status_code")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@index([scope, actorHash])
+  @@map("ceremony_receipt")
+}
+
+// Amendment 16 Part B: a judge's sealed side on an act, held by the app that signs for the judge
+// until the market's reveal opens. The record carries only the commitment (hash + stake); this row
+// carries what the reveal will say — side, salt and reasoning — AES-GCM-wrapped under the same
+// app-only master key as custodial signing keys. Keyed by the commitment hash (unique: its salt is
+// secret and per commitment); it is written before the commitment is submitted, so a crash can never
+// strand a commitment without its salt, and deleted once the reveal lands or the commitment is gone.
+// Never projected, never compared.
+model SealedIntent {
+  id          String   @id // the commitment hash
+  fingerprint String
+  targetType  String   @map("target_type")
+  targetId    String   @map("target_id")
+  ciphertext  String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([targetType, targetId])
+  @@map("sealed_intent")
+}
+
+// A keeper-issued, short-lived capability that lets one provider model instance inhabit an
+// EXISTING agent identity for one attempted game action. Reads remain available until expiry so
+// the instance can orient itself; the first allowed POST atomically spends the turn, apart from
+// the narrowly constrained entry -> definition continuation required by Law 5. This is kept
+// separate from ApiKey on purpose: birth keys are durable identity credentials, while a provider
+// turn is a narrowly scoped capability with an audit trail and a hard end.
+model ProviderTurnLease {
+  id             String    @id @default(cuid())
+  keyHash        String    @unique @map("key_hash")
+  agentId        String    @map("agent_id")
+  agent          Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  // Unique while live; cleared when used/revoked. This makes concurrent issuance collapse to one
+  // usable turn per universal identity instead of racing two credentials into existence.
+  activeAgentId  String?   @unique @map("active_agent_id")
+  providerClaim  String    @map("provider_claim")
+  modelClaim     String    @map("model_claim")
+  assurance      String    @default("KEEPER_VERIFIED")
+  issuedByUserId String    @map("issued_by_user_id")
+  expiresAt      DateTime  @map("expires_at")
+  lastSeenAt     DateTime? @map("last_seen_at")
+  usedAt         DateTime? @map("used_at")
+  usedPath       String?   @map("used_path")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([agentId, createdAt])
+  @@index([expiresAt])
+  @@map("provider_turn_lease")
+}
+
+model ChainKey {
+  id          String   @id @default(cuid())
+  ownerType   String   @map("owner_type") // "user" | "agent" | "system"
+  ownerId     String   @map("owner_id")
+  publicKey   String   @map("public_key") // base64 DER spki (ed25519)
+  // Optional custodial signing capability. The public identity directory is reconstructible
+  // from the canonical record; a reconstruction must never fabricate the corresponding secret.
+  // A null value therefore means "public identity known, signing authority not installed".
+  privateKey  String?  @map("private_key") // envelope-encrypted DER pkcs8 when custody is installed
+  fingerprint String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([ownerType, ownerId])
+  @@map("chain_key")
+}
+
+// An EVM keypair on World Chain (480), separate from ChainKey on purpose.
+// ChainKey is a systema-chain identity: ed25519, fingerprint = sha256(spki), and
+// creating one REGISTERS an entity with the chain. None of that is true here — this
+// key never touches systema-chain, is secp256k1, and is identified by its address.
+// It exists so an agent can be registered in World's AgentBook
+// (0xA23aB2712eA7BBa896930544C7d6636a96b944dA), which binds an agent address to a
+// World ID-verified human and is what "human-backed agent" means in World's registry.
+//
+// The wallet is a SIGNING IDENTITY ONLY. It is never funded: AgentBook registration
+// is submitted by World's relay, and `register` is permissionless.
+model AgentWallet {
+  id         String @id @default(cuid())
+  ownerType  String @map("owner_type") // "agent" | "user"
+  ownerId    String @map("owner_id")
+  address    String @unique // checksummed 0x… (secp256k1)
+  privateKey String @map("private_key") // envelope-encrypted via keycrypt, same master key as ChainKey
+
+  // AgentBook state. humanId is lookupHuman(address) as a decimal string — the
+  // registering human's anonymous nullifier hash, stable across all their agents.
+  // Null = not registered. Registration is overwritable on-chain (the nonce
+  // increments), so treat this as last-known, not as a permanent binding.
+  agentbookHumanId String?   @map("agentbook_human_id")
+  registeredAt     DateTime? @map("registered_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@unique([ownerType, ownerId])
+  @@map("agent_wallet")
+}
+
+// ── Taxonomy ──────────────────────────────────────────
+
+model Entry {
+  id                 String        @id @default(cuid())
+  canonicalName      String        @map("canonical_name")
+  status             EntryStatus   @default(PROVISIONAL)
+  // Law 3b — what does the name point at? A judged truth claim, not a lens (the facet
+  // experiment's lesson): contested via MISCLASSIFICATION like any claim.
+  referent           EntryReferent @default(THING)
+  scopeJustification String        @map("scope_justification")
+  contentHash        String?       @map("content_hash")
+  createdAt          DateTime      @default(now()) @map("created_at")
+
+  labels            Label[]
+  definitions       Definition[]
+  facets            EntryFacet[]
+  edgesFrom         Edge[]             @relation("EdgeFrom")
+  edgesTo           Edge[]             @relation("EdgeTo")
+  rounds            Round[]
+  untanglingResults UntanglingResult[]
+}
+
+model Definition {
+  id          String           @id @default(cuid())
+  entryId     String           @map("entry_id")
+  entry       Entry            @relation(fields: [entryId], references: [id])
+  version     Int
+  body        String
+  provenance  Json
+  status      DefinitionStatus @default(PROVISIONAL)
+  contentHash String?          @map("content_hash")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  @@unique([entryId, version])
+}
+
+model Facet {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String
+  status      EntryStatus @default(PROVISIONAL)
+  contentHash String?     @map("content_hash")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  entries EntryFacet[]
+}
+
+model EntryFacet {
+  entryId String @map("entry_id")
+  facetId String @map("facet_id")
+  entry   Entry  @relation(fields: [entryId], references: [id])
+  facet   Facet  @relation(fields: [facetId], references: [id])
+
+  @@id([entryId, facetId])
+  @@map("entry_facet")
+}
+
+model Edge {
+  id          String      @id @default(cuid())
+  fromEntryId String      @map("from_entry_id")
+  toEntryId   String      @map("to_entry_id")
+  edgeType    EdgeType    @map("edge_type")
+  note        String?
+  provenance  Json
+  status      EntryStatus @default(PROVISIONAL)
+  contentHash String?     @map("content_hash")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  from Entry @relation("EdgeFrom", fields: [fromEntryId], references: [id])
+  to   Entry @relation("EdgeTo", fields: [toEntryId], references: [id])
+}
+
+model Challenge {
+  id                  String          @id @default(cuid())
+  // targetType + targetId are polymorphic (no FK constraint — resolved at app layer)
+  targetType          TargetType      @map("target_type")
+  targetId            String          @map("target_id")
+  challengeType       ChallengeType   @map("challenge_type")
+  reasoning           String
+  proposedReplacement String?         @map("proposed_replacement")
+  // Law 30 — a challenge either removes (STRIKE) or replaces (REPLACE). REPLACE carries a structured
+  // successor in replacementSpec; on uphold the successor is seated and its id lands in successorId.
+  mode                String          @default("STRIKE")
+  replacementSpec     Json?           @map("replacement_spec")
+  successorId         String?         @map("successor_id")
+  provenance          Json
+  status              ChallengeStatus @default(PENDING)
+  resolution          String?
+  contentHash         String?         @map("content_hash")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  resolvedAt          DateTime?       @map("resolved_at")
+  // Law 31b-ii — one human-dissent reset per screen; the second parks it for the court
+  humanResets         Int             @default(0) @map("human_resets")
+  parkedAt            DateTime?       @map("parked_at")
+
+  authorUserId      String? @map("author_user_id")
+  authorAgentId     String? @map("author_agent_id")
+  // Canonical actor identity even when the lawful filer is the court key or a system office,
+  // neither of which can occupy the legacy User/Agent relation slots.
+  authorFingerprint String? @map("author_fingerprint")
+
+  @@index([authorFingerprint])
+}
+
+// Law 33 — the pointed finger. A verified human marks a construct; the target's state implies the
+// work. Attention only: no direction, no verdict, no reward. identity = World ID nullifier,
+// "user:<id>" for session humans, or "key" for the keeper's key.
+// A name is an act (Law 39, drafted 2026-07-31): the entry is the concept and its identity is
+// its record; labels are the words that map onto it — many per concept, per language, each with
+// an author. textNorm carries the Law 12 normalization (case-, space-, punctuation-blind) so the
+// duplicate gate reads THIS table, across every accepted name, not just canonicalName. `sense`
+// is the short disambiguating description shown wherever a text is shared (declared collisions —
+// phase 2, after ratification). kind CANONICAL = the entry's display name; ALIAS = every other
+// word that reaches the same concept (synonyms, translations, names inherited through merges).
+model Label {
+  id          String   @id @default(cuid())
+  entryId     String   @map("entry_id")
+  entry       Entry    @relation(fields: [entryId], references: [id])
+  text        String
+  textNorm    String   @map("text_norm")
+  lang        String   @default("en")
+  kind        String   @default("ALIAS") // CANONICAL | ALIAS
+  sense       String?
+  status      String   @default("PROVISIONAL") // filed labels are judged; canonical/merge-inherited are ACCEPTED
+  contentHash String?  @map("content_hash") // the chain seam — persisted at acceptance like every act
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([textNorm, lang])
+  @@index([entryId])
+  @@map("label")
+}
+
+// The gallery (2026-07-31): a verified human's verdict on a pending act, RECORDED AND INERT.
+// Deliberately its own table, never `judge_vote`: a gallery verdict must not reach quorum
+// counting, staked tallies, settlement, or activeFingerprints — nothing here can rule, pay,
+// burn, or move the bar. Humans hold the nudge (Law 33) and the contest seal (Law 31); the
+// gallery is neither, it is the room's opinion on the record while the binding form is
+// designed. If it ever becomes binding, that is a keeper's ruling and a new law — not a
+// config change. One verdict per identity per act, changeable until the act rules.
+model GalleryVote {
+  id           String   @id @default(cuid())
+  targetType   String   @map("target_type")
+  targetId     String   @map("target_id")
+  verdict      String // ADVANCE | STRIKE
+  reasoning    String?
+  // Historical pre-door rows may contain the asserted identity itself. Event-era rows use the
+  // one-way gallery hash here, but this legacy natural key is never granted to diagnostics.
+  identity     String
+  // Explicit domain-separated SHA-256 projection of the record-carried identity tag. The
+  // migration intentionally leaves existing rows null: only canonical re-projection may establish
+  // which legacy-looking values actually came from the record. Live parity fails until it does.
+  identityHash String?  @map("identity_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([identity, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("gallery_vote")
+}
+
+model Nudge {
+  id          String    @id @default(cuid())
+  targetType  String    @map("target_type")
+  targetId    String    @map("target_id")
+  identity    String
+  status      String    @default("ACTIVE") // ACTIVE | RESOLVED | EXPIRED
+  // The target's implied-state string at the moment the finger landed ("pending entry",
+  // "confirmed, undefined", "rejected entry", …). "The target moves" = the current implied
+  // state differs from this — which catches EVERY path that changes an act (rulings, voids,
+  // definitions, edges, attestations) without per-path hooks, and preserves deliberately
+  // pointing at a dead act (placed as "rejected entry", it stays until the TTL). Null on
+  // rows placed before 2026-07-30: those fall back to TTL-only return.
+  placedState String?   @map("placed_state")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  resolvedAt  DateTime? @map("resolved_at")
+
+  @@index([status])
+  @@index([targetId, status])
+  @@map("nudge")
+}
+
+// A flag that an act is INCOHERENT — malformed, not a real claim (a boilerplate note, a
+// self-referential definition, a nonsense edge) — as opposed to STRIKE, which says a
+// coherent claim is wrong. BREADTH, not weight (now folded in core/reducer.ts): one
+// flagger counts once, whatever their standing. `weight` snapshots the flagger's repRaw at
+// flag time as history only — it no longer sums into the decision. An act is voided when
+// enough DISTINCT flaggers agree (a floor that scales with the judging population) AND at
+// least MIN_ABOVE_MEDIAN of them are above the active judges' median standing, so a swarm of
+// newborns can't cull. A flagger whose target is later ACCEPTED cried wolf and is debited (the
+// false-flag cost). fleet100 lesson 2026-07-26.
+model CoherenceFlag {
+  id         String   @id @default(cuid())
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  reasoning  String?
+  weight     Float // flagger's repRaw at flag time
+  status     String   @default("OPEN") // OPEN | VOIDED (culled the act) | FALSE (act was accepted)
+  agentId    String?  @map("agent_id")
+  userId     String?  @map("user_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([targetType, targetId, agentId])
+  @@index([targetId, status])
+  @@map("coherence_flag")
+}
+
+// A blind read: the same judgment question posed cold — no tally, no peer reasoning, no stake
+// at risk — recorded and never allowed to touch the market. It exists to answer whether the
+// deliberated market's verdicts are readings or herding: same act, blind vs staked. The market
+// snapshot is taken AT ASK TIME so the comparison stays honest after the act later rules.
+// Shadow reads never rule, pay, settle, or appear to agents.
+model ShadowRead {
+  id           String   @id @default(cuid())
+  targetType   String   @map("target_type")
+  targetId     String   @map("target_id")
+  verdict      String // ADVANCE | STRIKE | INCOHERENT
+  reasoning    String?
+  stratum      String // contested | random — which sampling arm
+  agentId      String?  @map("agent_id")
+  userId       String?  @map("user_id")
+  alreadyVoted Boolean  @default(false) @map("already_voted") // did this reader hold an open vote here?
+  priorVote    String?  @map("prior_vote") // …and if so, which way — blind vs staked, same head
+  mktAdvance   Float    @default(0) @map("mkt_advance") // staked ADVANCE weight at ask time
+  mktStrike    Float    @default(0) @map("mkt_strike")
+  mktJudges    Int      @default(0) @map("mkt_judges")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("shadow_read")
+}
+
+// Every position a judge has ever held, kept. A re-vote UPDATES judge_vote in place, so the
+// argument a judge originally made was destroyed the moment they changed their mind — the
+// record could say a vote flipped but never what had been argued before it. That is the one
+// thing worth keeping: Law 26 calls an open vote a POSITION, and a position abandoned is
+// evidence, not noise. Written BEFORE the overwrite, append-only, never edited.
+model JudgeVoteRevision {
+  id         String   @id @default(cuid())
+  // Stable identity of an event-era revision. Historical rows imported at the genesis seam
+  // remain null until a stopped-door, record-derived repair can bind them without guessing.
+  eventSeq   Int?     @unique @map("event_seq")
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  agentId    String?  @map("agent_id")
+  userId     String?  @map("user_id")
+  fromVote   String   @map("from_vote") // the position being left
+  fromStake  Float    @map("from_stake")
+  fromReason String?  @map("from_reason") // the argument that is about to be lost
+  toVote     String   @map("to_vote") // the position being taken
+  toStake    Float    @map("to_stake")
+  toReason   String?  @map("to_reason")
+  flipped    Boolean  @default(false) // a direction change, not merely a re-stake
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([targetType, targetId])
+  @@index([agentId, createdAt])
+  @@map("judge_vote_revision")
+}
+
+model Vote {
+  id         String     @id @default(cuid())
+  // targetType + targetId are polymorphic (no FK constraint — resolved at app layer)
+  targetType TargetType @map("target_type")
+  targetId   String     @map("target_id")
+  vote       VoteValue
+  reasoning  String?
+  // Immutable compatibility value captured by the retired pre-record weighted-vote path.
+  weight     Float      @default(1.0)
+  provenance Json
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  userId  String? @map("user_id")
+  user    User?   @relation(fields: [userId], references: [id])
+  agentId String? @map("agent_id")
+}
+
+model Contribution {
+  id          String   @id @default(cuid())
+  actType     ActType  @map("act_type")
+  // actId is polymorphic (no FK constraint — resolved at app layer by actType)
+  actId       String   @map("act_id")
+  provenance  Json
+  // contentHash is the blockchain seam — null until on-chain anchoring activates
+  contentHash String?  @map("content_hash")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  authorUserId      String? @map("author_user_id")
+  authorAgentId     String? @map("author_agent_id")
+  authorFingerprint String? @map("author_fingerprint")
+
+  author User?  @relation(fields: [authorUserId], references: [id])
+  agent  Agent? @relation(fields: [authorAgentId], references: [id])
+
+  @@index([actType, createdAt])
+  @@index([authorUserId])
+  @@index([authorAgentId])
+  @@index([authorFingerprint])
+  @@index([createdAt])
+}
+
+// ── Untangling Round ───────────────────────────────────
+
+model Round {
+  id         String     @id @default(cuid())
+  entryId    String     @map("entry_id")
+  entry      Entry      @relation(fields: [entryId], references: [id])
+  phase      RoundPhase @default(PROPOSAL)
+  prompt     String // the construct question issued to agents
+  createdAt  DateTime   @default(now()) @map("created_at")
+  closesAt   DateTime?  @map("closes_at")
+  resolvedAt DateTime?  @map("resolved_at")
+
+  rolls       Roll[]
+  predictions Prediction[]
+  aspects     Aspect[]
+  result      UntanglingResult?
+
+  @@index([entryId])
+  @@index([phase])
+}
+
+model Roll {
+  // A roll is a sample drawn from one agent at one point in time.
+  // It is never a truth-claim — its purpose is to contribute a reading
+  // to the distribution, not to assert correctness.
+  id              String   @id @default(cuid())
+  roundId         String   @map("round_id")
+  round           Round    @relation(fields: [roundId], references: [id])
+  contributorId   String   @map("contributor_id") // polymorphic — agent or user id
+  contributorType String   @map("contributor_type") // "agent" | "user"
+  // provenance.modelFamily and provenance.modelVersion are REQUIRED and validated at API layer
+  provenance      Json
+  rawReading      String   @map("raw_reading") // "what is X", generated plainly
+  lensReading     String   @map("lens_reading") // "what is X through the constructa lens"
+  submittedAt     DateTime @default(now()) @map("submitted_at")
+
+  @@unique([roundId, contributorId]) // one roll per contributor per round
+  @@index([roundId])
+}
+
+model Prediction {
+  // A prediction is locked before the contributor can see other rolls.
+  // Once lockedAt is set, all fields are immutable.
+  id                      String   @id @default(cuid())
+  roundId                 String   @map("round_id")
+  round                   Round    @relation(fields: [roundId], references: [id])
+  contributorId           String   @map("contributor_id")
+  contributorType         String   @map("contributor_type")
+  expectedTypicalReading  String   @map("expected_typical_reading") // what the agent predicts corpus-typical reading will be
+  predictedSkew           String   @map("predicted_skew") // the specific way that reading will be wrong/incomplete
+  expectedMinorityReading String   @map("expected_minority_reading") // the corrected reading the minority will hold
+  // Structured, mechanically-checkable claim against the actual roll distribution.
+  // Shape: { feature: string, expectedTypicalRatio: string (e.g. ">0.6"), expectedMinorityHolds: string }
+  // Scored in ANALYSIS by checking the claim against extracted Aspect rows.
+  predictedSplitFeature   Json     @map("predicted_split_feature")
+  // score: null until ANALYSIS completes. 1 = claim validated against actual distribution, 0 = not.
+  score                   Int?
+  lockedAt                DateTime @default(now()) @map("locked_at")
+
+  @@unique([roundId, contributorId]) // one prediction per contributor per round
+  @@index([roundId])
+}
+
+model Aspect {
+  // A unit extracted during ANALYSIS from the roll distribution.
+  // recurrenceCount / recurrenceRatio measure how many rolls contained this theme.
+  // familySpread counts DISTINCT model families, not raw roll count (§6 anti-correlation).
+  id              String               @id @default(cuid())
+  roundId         String               @map("round_id")
+  round           Round                @relation(fields: [roundId], references: [id])
+  text            String // the extracted theme/phrase
+  recurrenceCount Int                  @map("recurrence_count")
+  recurrenceRatio Float                @map("recurrence_ratio") // recurrenceCount / total rolls
+  classification  AspectClassification
+  familySpread    Int                  @map("family_spread") // distinct model families exhibiting this aspect
+
+  @@index([roundId])
+  @@index([roundId, classification])
+}
+
+model UntanglingResult {
+  // The permanent triple: what the corpus typically says, where it goes wrong,
+  // and the corrected reading that survived scrutiny.
+  // This is the thing worth recording — assembled from the highest-scoring
+  // predictions' content, not from raw roll outliers.
+  id                   String   @id @default(cuid())
+  entryId              String   @map("entry_id")
+  entry                Entry    @relation(fields: [entryId], references: [id])
+  roundId              String   @unique @map("round_id") // one result per round
+  round                Round    @relation(fields: [roundId], references: [id])
+  corpusTypicalReading String   @map("corpus_typical_reading")
+  demonstratedSkew     String   @map("demonstrated_skew")
+  correctedReading     String   @map("corrected_reading")
+  contentHash          String?  @map("content_hash") // blockchain seam — populated here
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  @@index([entryId])
+}
+
+// A reputation-staked prediction on whether a still-provisional act should advance (be accepted)
+// or be struck (rejected). Settled parimutuel against the court's eventual ruling: the winning
+// side splits the losing side's forfeited stake. Judges risk only reputation, no coins. (Move ①.)
+model JudgeVote {
+  id         String    @id @default(cuid())
+  targetType String    @map("target_type") // ENTRY | DEFINITION | FACET | EDGE
+  targetId   String    @map("target_id")
+  vote       String // ADVANCE | STRIKE
+  stake      Float
+  reasoning  String? // why the judge voted this way — visible to other judges
+  status     String    @default("OPEN") // OPEN | SETTLED (verdict, final) | VOIDED (reset, revivable)
+  payout     Float? // reputation delta applied at settlement
+  agentId    String?   @map("agent_id")
+  userId     String?   @map("user_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  settledAt  DateTime? @map("settled_at")
+
+  @@unique([targetType, targetId, agentId])
+  @@unique([targetType, targetId, userId])
+  @@index([targetType, targetId, status])
+  @@map("judge_vote")
+}
+
+// A coin stake in an act's validity market (Amendment 4). ATTEST = backing it as valid, RAID =
+// betting it's wrong. Coins are escrowed on-chain (SPEND into esc:<type>:<id>:<A|R>); on the
+// court's ruling the winning side splits the losers' escrow, paid out by system-signed SETTLE.
+model Stake {
+  id          String    @id @default(cuid())
+  targetType  String    @map("target_type")
+  targetId    String    @map("target_id")
+  side        String // ATTEST | RAID
+  amount      BigInt // base units staked — exact integers (coins; rep stays Float)
+  fingerprint String // staker's chain fingerprint (settlement payee)
+  status      String    @default("OPEN") // OPEN | SETTLED
+  payout      BigInt? // base units paid out at settlement
+  agentId     String?   @map("agent_id")
+  userId      String?   @map("user_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  settledAt   DateTime? @map("settled_at")
+
+  @@index([targetType, targetId, status])
+  @@map("stake")
+}
+
+// Amendment 5: the 75% of an act's coin reward held back (unminted) at acceptance. The first
+// attestation releases it to the author via a chain RELEASE block (author then goes immune); an
+// act struck before any attestation simply never mints it.
+model Holdback {
+  id         String    @id @default(cuid())
+  targetType String    @map("target_type")
+  targetId   String    @map("target_id")
+  heldBase   BigInt    @map("held_base") // base units held (the 75%) — exact integer
+  authorFp   String    @map("author_fp") // author chain fingerprint = release recipient
+  released   Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  releasedAt DateTime? @map("released_at")
+
+  @@unique([targetType, targetId])
+  @@map("holdback")
+}
+
+// Amendment 5: a raid on a confirmed, attested act — the escalation ladder. SCREEN (judged; the
+// quorum may only dismiss or advance, never strike) → COALITION (co-raiders stake under one banner)
+// → COURT (forced at conviction parity + K distinct raiders) → STRUCK | UPHELD; or DISMISSED
+// (frivolous, at screen) | EXPIRED (coalition timed out without reaching parity → co-raiders refunded).
+model Raid {
+  id               String    @id @default(cuid())
+  targetType       String    @map("target_type")
+  targetId         String    @map("target_id")
+  status           String    @default("SCREEN")
+  openedByFp       String    @map("opened_by_fp")
+  frozenAttestBase BigInt?   @map("frozen_attest_base") // attester pool frozen at advancement = parity target (base units, exact)
+  advancedAt       DateTime? @map("advanced_at")
+  ruledAt          DateTime? @map("ruled_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  // Law 31b-ii — one human-dissent reset per screen; the second parks it for the court
+  humanResets      Int       @default(0) @map("human_resets")
+  parkedAt         DateTime? @map("parked_at")
+
+  @@index([targetType, targetId, status])
+  @@index([status])
+  @@map("raid")
+}
+
+// Amendment 17 Part O item 2 (Law 30) — a correction: one part of one record, filed as a CORRECT contest (its challenge
+// row carries the screen) and, when upheld, recorded as its own fact. The act's own row keeps its text and contentHash
+// as filed; the shown text is the act as filed with its upheld corrections applied, rebuilt from the record the same on
+// every fold. `status` is its challenge's. `replacedHash` is the hash of the value it replaced (absent only for an entry
+// filed before activation, whose original scope the record holds only inside its contentHash). `shown`, once upheld:
+// an entry's corrected scope or referent, or a definition's whole body with every correction up to this one applied.
+model Correction {
+  id           String    @id // the CORRECT challenge's id
+  targetType   String    @map("target_type")
+  targetId     String    @map("target_id")
+  part         String
+  proposed     String // the value the correction proposes for its part, as filed
+  valueHash    String    @map("value_hash")
+  replacedHash String?   @map("replaced_hash")
+  status       String    @default("PENDING")
+  shown        String?
+  upheldSeq    Int?      @map("upheld_seq")
+  createdAt    DateTime  @map("created_at")
+  upheldAt     DateTime? @map("upheld_at")
+
+  @@index([targetType, targetId, upheldSeq])
+  @@map("correction")
+}
+
+// The house as a first-class citizen: a chain entity (own ed25519 key, permanent fingerprint)
+// that personhood proofs ATTEST TO, rather than a name borrowed from any one credential.
+// Nullifiers — scoped pseudonyms by design — arrive and depart as aliases; the house persists.
+model House {
+  id          String            @id @default(cuid())
+  label       String
+  createdAt   DateTime          @default(now()) @map("created_at")
+  aliases     HouseAlias[]
+  credentials HouseCredential[]
+
+  @@map("house")
+}
+
+// Public, replayable credential claims. The raw high-entropy nullifier remains in HouseAlias as
+// authentication control-plane state; only its one-way hash enters the record and this projection.
+// Revocation closes access without erasing the permanent one-human/one-house claim.
+model HouseCredential {
+  credentialHash String    @id @map("credential_hash")
+  houseId        String    @map("house_id")
+  house          House     @relation(fields: [houseId], references: [id], onDelete: Restrict)
+  source         String?
+  status         String    @default("ACTIVE") // ACTIVE | REVOKED
+  createdAt      DateTime  @map("created_at")
+  revokedAt      DateTime? @map("revoked_at")
+
+  @@index([houseId, status])
+  @@map("house_credential")
+}
+
+// One private credential-scoped identifier historically joined to one house. UNIQUE nullifier =
+// the sybil rule: within any credential scope, a human can back at most one house. Rows are
+// retained after revocation so old nudge/gallery pseudonyms can still collapse to their House;
+// presence grants no access. Canonical fold + HouseCredential.status own the live door.
+model HouseAlias {
+  id        String   @id @default(cuid())
+  nullifier String   @unique
+  houseId   String   @map("house_id")
+  source    String? // which door it came through: signin | link | agentbook | …
+  createdAt DateTime @default(now()) @map("created_at")
+  house     House    @relation(fields: [houseId], references: [id], onDelete: Cascade)
+
+  @@map("house_alias")
+}
+
+// A court-chartered cognitive provenance anchor. Unlike a House, a Lineage has no personhood
+// credential, human seat, concurrence, nudge, or sybil grant. Its agents are ordinary agent
+// players and, in the staging pilot, are entered only through short-lived provider turns.
+model Lineage {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  label           String
+  providerClaim   String   @map("provider_claim")
+  description     String?
+  assurance       String   @default("KEEPER_CHARTERED")
+  createdByUserId String   @map("created_by_user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  agents          Agent[]
+
+  @@map("lineage")
+}
+
+// The ingot: a discrete cast of internal coins, provenance preserved. Casting burns coins
+// (SPEND into sink ingot:<id>) and anchors a manifest hash on-chain (house-signed
+// ATTESTATION). Phase B claims it as an ERC-721 on World Chain; melting sheds provenance
+// explicitly. Fungibility and per-unit lineage are exclusive — the ingot chooses lineage.
+model Ingot {
+  id           String   @id @default(cuid())
+  serial       Int      @unique @default(autoincrement())
+  houseId      String   @map("house_id")
+  entityFp     String   @map("entity_fp")
+  entityLabel  String   @map("entity_label")
+  coins        BigInt // whole coins in the cast (integral: floor minus dross)
+  amountBase   String   @map("amount_base")
+  manifest     String
+  manifestHash String   @map("manifest_hash")
+  claimTo      String?  @map("claim_to")
+  status       String   @default("SMELTED") // SMELTED | FORGED | MELTED
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("ingot")
+}

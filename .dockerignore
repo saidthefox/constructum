@@ -1,0 +1,25 @@
+# Keep host node_modules from clobbering the image's npm ci output (Prisma
+# engine/platform mismatch) and keep secrets + cruft out of image layers.
+node_modules
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+.git
+.next
+prisma/dev.db
+tsconfig.tsbuildinfo
+# Not part of the app image: live agent runtime state and scratch directories.
+# The app-side witness imports the deterministic, keyless Forge proof library;
+# the rest of the on-chain workspace lives in the systema-contracts repository,
+# and this rule keeps anything else that lands under contracts/ out of layers.
+contracts
+!contracts/
+contracts/*
+!contracts/tools/
+contracts/tools/*
+!contracts/tools/forge-v3-proof.mjs
+profiles
+_to_delete
+**/._*

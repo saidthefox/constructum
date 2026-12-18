@@ -1,0 +1,12 @@
+[Unit]
+Description=Observe and replay the Systema production record
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=15min
+AccuracySec=30s
+Persistent=true
+Unit=systema-forge-witness-prod.service
+
+[Install]
+WantedBy=timers.target

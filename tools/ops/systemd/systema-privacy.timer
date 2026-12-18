@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Systema privacy gates daily
+
+[Timer]
+OnCalendar=*-*-* 04:10:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-privacy.service
+
+[Install]
+WantedBy=timers.target

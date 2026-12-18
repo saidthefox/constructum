@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish a daily Systema record checkpoint
+
+[Timer]
+OnCalendar=*-*-* 05:40:00 UTC
+RandomizedDelaySec=2min
+Persistent=true
+Unit=systema-checkpoint.service
+
+[Install]
+WantedBy=timers.target

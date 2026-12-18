@@ -1,0 +1,11 @@
+[Unit]
+Description=Verify Systema World Chain checkpoint pins daily
+
+[Timer]
+OnCalendar=*-*-* 05:50:00 UTC
+RandomizedDelaySec=3min
+Persistent=true
+Unit=systema-verify-pins.service
+
+[Install]
+WantedBy=timers.target

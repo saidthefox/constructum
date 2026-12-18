@@ -1,0 +1,11 @@
+[Unit]
+Description=Run nightly production Systema projection parity proof
+
+[Timer]
+OnCalendar=*-*-* 05:20:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-replay@prod.service
+
+[Install]
+WantedBy=timers.target

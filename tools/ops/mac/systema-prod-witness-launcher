@@ -1,0 +1,102 @@
+#!/bin/bash
+# Stable Mac entry point. A regular selector names one exhaustively hashed bundle; no mutable
+# checkout, compatibility symlink, ambient node_modules directory, or unpinned Node interpreter
+# is executable. The same verifier can inspect a prepared digest without selecting or executing it.
+set -Eeuo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+fail() { printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
+STATE_ROOT=${SYSTEMA_MAC_WITNESS_ROOT:-"$HOME/Library/Application Support/SystemaWitness"}
+SELECTOR="$STATE_ROOT/selected-release"
+RELEASES="$STATE_ROOT/releases"
+BUNDLE_ID=${SYSTEMA_MAC_VERIFY_BUNDLE_ID:-}
+VERIFY_ONLY=${SYSTEMA_MAC_VERIFY_ONLY:-0}
+
+case "$VERIFY_ONLY:${SYSTEMA_MAC_VERIFY_BUNDLE_ID:+set}" in
+  0:) ;;
+  1:set) ;;
+  *) fail "bundle verification override is valid only with SYSTEMA_MAC_VERIFY_ONLY=1" ;;
+esac
+if [ -z "$BUNDLE_ID" ]; then
+  [ -f "$SELECTOR" ] && [ ! -L "$SELECTOR" ] && \
+    [ "$(stat -f '%Lp' "$SELECTOR")" = 444 ] && \
+    [ "$(wc -l <"$SELECTOR" | tr -d '[:space:]')" = 1 ] \
+    || fail "Mac witness release selector is absent, linked, writable, or malformed"
+  IFS= read -r BUNDLE_ID <"$SELECTOR" || fail "Mac witness release selector is unreadable"
+fi
+[[ "$BUNDLE_ID" =~ ^[0-9a-f]{64}$ ]] || fail "Mac witness bundle id is malformed"
+BUNDLE="$RELEASES/$BUNDLE_ID"
+[ -d "$BUNDLE" ] && [ ! -L "$BUNDLE" ] \
+  || fail "selected Mac witness bundle is absent or linked"
+resolved=$(cd -P -- "$BUNDLE" && pwd -P) || fail "selected Mac witness bundle is unreadable"
+[ "$resolved" = "$BUNDLE" ] || fail "selected Mac witness bundle traverses a compatibility link"
+manifest="$BUNDLE/FILES.sha256"
+[ -f "$manifest" ] && [ ! -L "$manifest" ] && \
+  [ "$(shasum -a 256 "$manifest" | awk '{print $1}')" = "$BUNDLE_ID" ] \
+  || fail "Mac witness bundle id does not bind FILES.sha256"
+[ -z "$(find -P "$BUNDLE" -type l -print -quit)" ] \
+  || fail "Mac witness bundle contains a symbolic link"
+[ -z "$(find -P "$BUNDLE" -type f -links +1 -print -quit)" ] \
+  || fail "Mac witness bundle contains a multiply linked file"
+[ -z "$(find -P "$BUNDLE" \( -type f -o -type d \) \
+  \( -perm -200 -o -perm -020 -o -perm -002 \) -print -quit)" ] \
+  || fail "Mac witness bundle remains writable"
+
+inventory=$(mktemp -d /tmp/systema-mac-bundle-inventory.XXXXXX) \
+  || fail "could not create bundle inventory workspace"
+cleanup() { rm -f -- "$inventory/actual" "$inventory/listed" "$inventory/sorted"; rmdir -- "$inventory" 2>/dev/null || true; }
+trap cleanup EXIT HUP INT TERM
+: >"$inventory/listed"
+while IFS= read -r line || [ -n "$line" ]; do
+  [[ "$line" =~ ^[0-9a-f]{64}\ \ .+ ]] || fail "Mac witness manifest contains a malformed entry"
+  path=${line:66}
+  case "$path" in
+    /*|.|..|./*|../*|*//*|*/./*|*/.|*/../*|*/..)
+      fail "Mac witness manifest contains an unsafe path: $path" ;;
+  esac
+  [[ "$path" != *$'\r'* && "$path" != *$'\n'* && "$path" != *'\\'* ]] \
+    || fail "Mac witness manifest contains an unsupported path"
+  [ -f "$BUNDLE/$path" ] && [ ! -L "$BUNDLE/$path" ] \
+    || fail "Mac witness manifest path is absent or not a regular file: $path"
+  printf '%s\n' "$path" >>"$inventory/listed"
+done <"$manifest"
+[ -s "$inventory/listed" ] || fail "Mac witness manifest is empty"
+LC_ALL=C sort "$inventory/listed" >"$inventory/sorted"
+cmp -s -- "$inventory/listed" "$inventory/sorted" \
+  || fail "Mac witness manifest paths are not byte-sorted"
+(cd "$BUNDLE" && find -P . -type f ! -path './FILES.sha256' -print | \
+  sed 's#^\./##' | LC_ALL=C sort) >"$inventory/actual"
+cmp -s -- "$inventory/actual" "$inventory/listed" \
+  || fail "Mac witness FILES.sha256 is not an exhaustive unique inventory"
+(cd "$BUNDLE" && shasum -a 256 -c FILES.sha256 >/dev/null) \
+  || fail "Mac witness bundle bytes do not match FILES.sha256"
+
+node_path_file="$BUNDLE/HOST-NODE.path"
+node_hash_file="$BUNDLE/HOST-NODE.sha256"
+[ -f "$node_path_file" ] && [ ! -L "$node_path_file" ] && \
+  [ -f "$node_hash_file" ] && [ ! -L "$node_hash_file" ] \
+  || fail "Mac witness bundle does not bind its host Node interpreter"
+[ "$(wc -l <"$node_path_file" | tr -d '[:space:]')" = 1 ] && \
+  [ "$(wc -l <"$node_hash_file" | tr -d '[:space:]')" = 1 ] \
+  || fail "Mac witness host Node evidence is malformed"
+IFS= read -r NODE_PATH <"$node_path_file"
+IFS= read -r NODE_SHA256 <"$node_hash_file"
+case "$NODE_PATH" in /opt/homebrew/bin/node|/usr/local/bin/node) ;; *) fail "Mac witness Node path is unsupported" ;; esac
+[[ "$NODE_SHA256" =~ ^[0-9a-f]{64}$ ]] && [ -x "$NODE_PATH" ] && \
+  [ "$(shasum -a 256 "$NODE_PATH" | awk '{print $1}')" = "$NODE_SHA256" ] \
+  || fail "Mac witness host Node interpreter differs from the prepared bundle"
+
+if [ "$VERIFY_ONLY" = 1 ]; then
+  printf '%s\n' "$BUNDLE_ID"
+  exit 0
+fi
+case "${0##*/}" in
+  systema-prod-witness) program=systema-prod-witness ;;
+  systema-prod-witness-sign) program=systema-prod-witness-sign ;;
+  systema-prod-witness-provision-verifier) program=systema-prod-witness-provision-verifier ;;
+  *) fail "unrecognized Mac witness launcher name" ;;
+esac
+export SYSTEMA_CODE_ROOT="$BUNDLE/code"
+export SYSTEMA_MAC_BUNDLE_ID="$BUNDLE_ID"
+export SYSTEMA_NODE="$NODE_PATH"
+exec "$BUNDLE/bin/$program" "$@"

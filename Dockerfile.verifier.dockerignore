@@ -1,0 +1,14 @@
+# The verifier is built from `git archive`, never the working directory. Keep host/build outputs
+# and secret-shaped files out if this Dockerfile is invoked incorrectly; any tracked omission also
+# makes the exhaustive source-manifest check fail.
+.git
+node_modules
+.next
+tsconfig.tsbuildinfo
+prisma/dev.db
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+**/._*

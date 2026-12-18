@@ -1,0 +1,42 @@
+[Unit]
+Description=Systema production isolated Forge proof relayer
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-forge-relayer
+Group=systema-forge-readers
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/forge-prod.conf
+LoadCredential=relayer-password:/etc/systema/credentials/forge-prod/relayer-password
+LoadCredential=relayer-keystore:/etc/systema/credentials/forge-prod/relayer-keystore
+Environment=SYSTEMA_PROD_LIFECYCLE_ROLE=relay
+ExecStart=/usr/local/libexec/systema-release-exec forge-v3-lifecycle-prod.sh
+TimeoutStartSec=45min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateMounts=true
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/prod
+ReadWritePaths=/var/lib/systema/witness/prod
+MemoryMax=1G
+TasksMax=128
+CPUQuota=100%

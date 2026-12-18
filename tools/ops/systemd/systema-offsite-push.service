@@ -1,0 +1,38 @@
+[Unit]
+Description=Push verified Systema public generations offsite
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-offsite
+Group=systema-offsite
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/offsite-push
+LoadCredential=offsite-key:/etc/systema/credentials/offsite/offsite-key
+LoadCredential=offsite-known-hosts:/etc/systema/credentials/offsite/offsite-known-hosts
+ExecStart=/usr/local/libexec/systema-release-exec offsite-push.sh
+TimeoutStartSec=30min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/public /var/lib/systema/archive
+ReadWritePaths=/var/lib/systema/offsite /var/backups/systema/status/offsite-push
+MemoryMax=1G
+TasksMax=128
+CPUQuota=100%

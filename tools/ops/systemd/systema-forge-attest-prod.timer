@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconcile isolated Systema production checkpoint attestation
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+Persistent=true
+Unit=systema-forge-attest-prod.service
+
+[Install]
+WantedBy=timers.target

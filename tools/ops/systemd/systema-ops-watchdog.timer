@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Systema semantic and operational liveness checks
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+AccuracySec=30s
+Persistent=true
+Unit=systema-ops-watchdog.service
+
+[Install]
+WantedBy=timers.target

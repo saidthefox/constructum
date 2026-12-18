@@ -1,0 +1,11 @@
+[Unit]
+Description=Export the Systema historical projection daily
+
+[Timer]
+OnCalendar=*-*-* 06:05:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=systema-archive-export.service
+
+[Install]
+WantedBy=timers.target

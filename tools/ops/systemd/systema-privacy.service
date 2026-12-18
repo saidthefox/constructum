@@ -1,0 +1,35 @@
+[Unit]
+Description=Scan the production Systema record for forbidden public material
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-privacy
+Group=systema-privacy
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/privacy
+Environment=SYSTEMA_PRIVACY_LEDGER=/var/backups/systema/status/privacy/privacy.log
+ExecStart=/usr/local/libexec/systema-release-exec privacy-gate.sh --tier production
+TimeoutStartSec=45min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/prod
+ReadWritePaths=/var/backups/systema/status/privacy
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

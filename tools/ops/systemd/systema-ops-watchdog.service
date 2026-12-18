@@ -1,0 +1,47 @@
+[Unit]
+Description=Check independent Systema semantic and operational liveness
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-watchdog
+Group=systema-watchdog
+# Read-only access to the Forge role status files and to the current recovery set, which it re-hashes.
+# The Forge and ops installers keep exact /etc/group membership; these groups exist only for this unit.
+SupplementaryGroups=systema-forge-readers systema-backup
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+EnvironmentFile=/etc/systema/forge-prod.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/watchdog
+Environment=SYSTEMA_WATCHDOG_STATUS_ROOT=/var/backups/systema/status
+Environment=SYSTEMA_OPS_METRICS_FILE=/var/backups/systema/status/metrics/systema-ops.prom
+ExecStart=/usr/local/libexec/systema-release-exec systema-ops-watchdog.sh --tier production
+TimeoutStartSec=2min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=127.0.0.0/8
+IPAddressAllow=::1/128
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/prod /var/lib/systema/public /var/lib/systema/witness/prod
+ReadWritePaths=/var/backups/systema/status/watchdog /var/backups/systema/status/metrics
+MemoryMax=512M
+TasksMax=64
+CPUQuota=100%

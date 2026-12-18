@@ -1,0 +1,61 @@
+#!/bin/bash
+# Sign one locally derived production checkpoint candidate, then publish only the signature
+# receipt to the coordinator. This cannot publish a checkpoint or execute a Forge claim.
+# Unlike ordinary <operator>@<record-host> access, upload always uses the fixed forced principal.
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+
+STATE_ROOT=${SYSTEMA_MAC_WITNESS_ROOT:-"$HOME/Library/Application Support/SystemaWitness"}
+UPLOAD_HOST=${SYSTEMA_SIGNATURE_UPLOAD_HOST:-systema-forge-cosigner-upload@<record-host>}
+CODE_ROOT=${SYSTEMA_CODE_ROOT:-}
+BUNDLE_ID=${SYSTEMA_MAC_BUNDLE_ID:-}
+NODE=${SYSTEMA_NODE:-}
+SECRET_ROOT=${SYSTEMA_MAC_VERIFIER_ROOT:-"$STATE_ROOT/secrets"}
+OUTPUT="$STATE_ROOT/output/prod"
+candidate_seq=${1:-}
+
+fail() { printf 'BLOCKED: %s\n' "$*" >&2; exit 1; }
+[ "$#" = 1 ] && [[ "$candidate_seq" =~ ^[1-9][0-9]*$ ]] || fail "usage: $0 <candidate-sequence>"
+case "$UPLOAD_HOST" in *'<'*|'') fail "SYSTEMA_SIGNATURE_UPLOAD_HOST is unresolved" ;; esac
+[[ "$UPLOAD_HOST" =~ ^systema-forge-cosigner-upload@[A-Za-z0-9._-]+$ ]] \
+  || fail "signature upload must use the fixed systema-forge-cosigner-upload principal"
+[[ "$BUNDLE_ID" =~ ^[0-9a-f]{64}$ ]] || fail "Mac witness bundle identity is absent or malformed"
+[ "$CODE_ROOT" = "$STATE_ROOT/releases/$BUNDLE_ID/code" ] \
+  || fail "SYSTEMA_CODE_ROOT is not the selected content-addressed bundle"
+case "$NODE" in /opt/homebrew/bin/node|/usr/local/bin/node) ;; *) fail "SYSTEMA_NODE was not supplied by the verified launcher" ;; esac
+[ -x "$NODE" ] && [ -r "$CODE_ROOT/node_modules/tsx/dist/cli.mjs" ] \
+  || fail "selected witness runtime is unavailable"
+for file in verifier-key.enc verifier-password verifier-address; do
+  [ -r "$SECRET_ROOT/$file" ] || fail "Mac verifier is not provisioned: missing $file"
+  [ "$(stat -f '%Lp' "$SECRET_ROOT/$file")" = 600 ] || fail "$file must have mode 600"
+done
+address=$(tr -d '\r\n' <"$SECRET_ROOT/verifier-address")
+[[ "$address" =~ ^0x[0-9a-f]{40}$ ]] || fail "Mac verifier address is malformed"
+[ -r "$OUTPUT/$candidate_seq.json" ] || fail "local immutable candidate is absent"
+
+private_key=$(openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+  -in "$SECRET_ROOT/verifier-key.enc" -pass file:"$SECRET_ROOT/verifier-password") \
+  || fail "Mac verifier key could not be decrypted"
+[[ "$private_key" =~ ^0x[0-9a-f]{64}$ ]] || { private_key=""; fail "decrypted Mac verifier key is malformed"; }
+signature_dir="$OUTPUT/signatures"
+signature_file="$signature_dir/$candidate_seq-$address.json"
+mkdir -p "$signature_dir"
+cd "$CODE_ROOT"
+if WITNESS_PRIVATE_KEY="$private_key" "$NODE" "$CODE_ROOT/node_modules/tsx/dist/cli.mjs" tools/forge-v3-attest.ts \
+  --environment prod \
+  --output-dir "$OUTPUT" \
+  --rpc "${SYSTEMA_PROD_FORGE_RPC_URL:-https://worldchain-mainnet.g.alchemy.com/public}" \
+  --candidate-seq "$candidate_seq" \
+  --signature-only \
+  --signature-output "$signature_file"; then
+  private_key=""; unset private_key
+else
+  status=$?
+  private_key=""; unset private_key
+  exit "$status"
+fi
+
+ssh -o BatchMode=yes "$UPLOAD_HOST" \
+  "systema-forge-cosignature-upload $candidate_seq $address" <"$signature_file" \
+  || fail "signature upload was not admitted by the fixed forced-command receiver"
+printf 'Published Mac verifier signature for production candidate %s.\n' "$candidate_seq"

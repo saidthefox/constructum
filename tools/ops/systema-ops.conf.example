@@ -1,0 +1,125 @@
+# Nonsecret host policy for immutable operational jobs. Copy to /etc/systema/ops.conf as root,
+# replace every angle-bracket value, keep mode 0644, and keep secrets in systemd credentials.
+SYSTEMA_PROD_HEALTH_URL=http://127.0.0.1:3009/api/health
+SYSTEMA_STAGING_HEALTH_URL=http://127.0.0.1:3019/api/health
+SYSTEMA_PROD_RECORD_ROOT=/var/lib/systema/records/prod
+SYSTEMA_STAGING_RECORD_ROOT=/var/lib/systema/records/staging
+SYSTEMA_PUBLIC_ROOT=/var/lib/systema/public
+SYSTEMA_PUBLIC_RECORD_ROOT=/var/lib/systema/public/prod
+SYSTEMA_PUBLIC_STAGING_RECORD_ROOT=/var/lib/systema/public/staging
+# Exact immutable verifier distribution. The leaf name is sha256(FILES.sha256).
+SYSTEMA_VERIFY_PKG_ROOT=/opt/systema/verifiers/<64-lowercase-hex-distribution-digest>
+SYSTEMA_PROD_FORGE_RPC_URL=https://worldchain-mainnet.g.alchemy.com/public
+SYSTEMA_CHECKPOINT_CONTRACT=0x0EFa83693F6c64683B6E4a601BfB6dcfb6BCc720
+SYSTEMA_CHECKPOINT_PUBLIC_MARKER=/var/lib/systema/containers/status/production/checkpoint/last-success.json
+SYSTEMA_CAST_BIN=/usr/local/bin/cast
+SYSTEMA_CAST_SHA256=<64-lowercase-hex>
+SYSTEMA_PYTHON3_BIN=/usr/bin/python3
+SYSTEMA_PYTHON3_SHA256=<64-lowercase-hex>
+SYSTEMA_OPENSSL_BIN=/usr/bin/openssl
+SYSTEMA_OPENSSL_SHA256=<64-lowercase-hex>
+SYSTEMA_SSH_BIN=/usr/bin/ssh
+SYSTEMA_SSH_SHA256=<64-lowercase-hex>
+SYSTEMA_RSYNC_BIN=/usr/bin/rsync
+SYSTEMA_RSYNC_SHA256=<64-lowercase-hex>
+SYSTEMA_GIT_BIN=/usr/bin/git
+SYSTEMA_GIT_SHA256=<64-lowercase-hex>
+
+# Restore drills take Constructum, Chain, and PostgreSQL image references directly from the
+# activated, fully validated stack-release manifest; no parallel image override is accepted.
+SYSTEMA_ROOTLESS_CONTAINER_BIN=/usr/bin/podman
+SYSTEMA_ROOTLESS_CONTAINER_SHA256=<64-lowercase-hex>
+# Numeric runtime identity baked into that exact Postgres image (70:70 for the Alpine image).
+SYSTEMA_POSTGRES_DRILL_UID=<positive-numeric-uid>
+SYSTEMA_POSTGRES_DRILL_GID=<positive-numeric-gid>
+SYSTEMA_REPLICA_HOST=<user>@<recovery-host>
+SYSTEMA_REPLICA_REMOTE_DIR=/Users/<user>/systema-replica
+SYSTEMA_REPLICA_ROOT=/var/lib/systema/scratch/replica
+# Replica retention (2026-09-28): after every successful install, both targets keep the selected
+# generation, the newest SYSTEMA_REPLICA_RETAIN_RECENT generations and the newest of each of the last
+# SYSTEMA_REPLICA_RETAIN_DAYS UTC days, and delete the rest (older generations are strict prefixes of
+# newer ones). SYSTEMA_REPLICA_RETENTION=off disables pruning. Defaults: on, 48, 14 (~62 generations, ~6 GB).
+SYSTEMA_REPLICA_RETENTION=on
+SYSTEMA_REPLICA_RETAIN_RECENT=48
+SYSTEMA_REPLICA_RETAIN_DAYS=14
+SYSTEMA_RECOVERY_SET_ROOT=/var/backups/systema/recovery
+SYSTEMA_RESTORE_SCRATCH_ROOT=/var/lib/systema/scratch/restore
+SYSTEMA_REPLAY_STATUS_ROOT=/var/backups/systema/replay
+SYSTEMA_SHADOW_DIFF_REPORT_ROOT=/var/backups/systema/shadow-diff
+# Detailed parity reports per tier, in addition to the atomic diff-latest.json pointer.
+SYSTEMA_SHADOW_DIFF_KEEP=30
+SYSTEMA_DIAGNOSTICS_PROD_DB_ROLE=systema_diagnostics
+SYSTEMA_DIAGNOSTICS_PROD_DB_NAME=systema
+SYSTEMA_DIAGNOSTICS_STAGING_DB_ROLE=systema_diagnostics
+SYSTEMA_DIAGNOSTICS_STAGING_DB_NAME=systema
+STAGING_WITNESS_DIR=/var/lib/systema/witness/staging
+SYSTEMA_POSTGRES_CLIENT_BIN_DIR=/opt/systema/postgresql-client/bin
+SYSTEMA_PSQL_SHA256=<64-lowercase-hex>
+SYSTEMA_PG_RESTORE_SHA256=<64-lowercase-hex>
+SYSTEMA_PG_DUMP_SHA256=<64-lowercase-hex>
+# Each isolated realm has its own read-only LOGIN and password credential. The endpoint, including
+# listener endpoint and credential material must be distinct even when both roles share the local name.
+SYSTEMA_BACKUP_PROD_DB_HOST=127.0.0.1
+SYSTEMA_BACKUP_PROD_DB_PORT=15432
+SYSTEMA_BACKUP_PROD_DB_ROLE=systema_backup
+SYSTEMA_BACKUP_PROD_DB_NAME=systema
+SYSTEMA_BACKUP_STAGING_DB_HOST=127.0.0.1
+SYSTEMA_BACKUP_STAGING_DB_PORT=15433
+SYSTEMA_BACKUP_STAGING_DB_ROLE=systema_backup
+SYSTEMA_BACKUP_STAGING_DB_NAME=systema
+SYSTEMA_PROD_CHAIN_ARCHIVE_DIR=/var/lib/systema/chain/archive
+SYSTEMA_STAGING_CHAIN_ARCHIVE_DIR=/var/lib/systema/chain/staging-archive
+# Intrinsic identity of block zero in each isolated Chain archive.
+SYSTEMA_PROD_CHAIN_GENESIS_HASH=<64-lowercase-hex>
+SYSTEMA_STAGING_CHAIN_GENESIS_HASH=<64-lowercase-hex>
+SYSTEMA_PROD_CHAIN_AMENDMENT_5_HEIGHT=516
+SYSTEMA_PROD_CHAIN_AMENDMENT_2_HEIGHT=9397
+SYSTEMA_STAGING_CHAIN_AMENDMENT_5_HEIGHT=516
+SYSTEMA_STAGING_CHAIN_AMENDMENT_2_HEIGHT=7695
+SYSTEMA_RECONSTRUCTION_REVIEWER_KEY_DIR=/etc/systema/reconstruction-reviewers
+SYSTEMA_RECONSTRUCTION_REVIEWER_KEYS="reviewer-a.pem reviewer-b.pem"
+SYSTEMA_RECONSTRUCTION_REVIEW_THRESHOLD=2
+# Explicitly acknowledges that reviewer signatures attest a custodially captured baseline.
+SYSTEMA_RECONSTRUCTION_CUSTODIAL_BASELINE_ACK=acknowledged
+SYSTEMA_RECONSTRUCTION_PROD_BASELINE_DUMP=/var/backups/systema/reconstruction/prod/baseline.dump
+SYSTEMA_RECONSTRUCTION_PROD_BASELINE_MANIFEST=/var/backups/systema/reconstruction/prod/baseline.json
+SYSTEMA_RECONSTRUCTION_PROD_REFERENCE_DUMP=/var/backups/systema/reconstruction/prod/reference.dump
+SYSTEMA_RECONSTRUCTION_PROD_REFERENCE_MANIFEST=/var/backups/systema/reconstruction/prod/reference.json
+SYSTEMA_RECONSTRUCTION_PROD_TARGET_URL=postgresql://systema_replay_prod@127.0.0.1:15432/systema_reconstruction_prod_target
+SYSTEMA_RECONSTRUCTION_PROD_REFERENCE_URL=postgresql://systema_replay_prod@127.0.0.1:15432/systema_reconstruction_prod_reference
+SYSTEMA_RECONSTRUCTION_STAGING_BASELINE_DUMP=/var/backups/systema/reconstruction/staging/baseline.dump
+SYSTEMA_RECONSTRUCTION_STAGING_BASELINE_MANIFEST=/var/backups/systema/reconstruction/staging/baseline.json
+SYSTEMA_RECONSTRUCTION_STAGING_REFERENCE_DUMP=/var/backups/systema/reconstruction/staging/reference.dump
+SYSTEMA_RECONSTRUCTION_STAGING_REFERENCE_MANIFEST=/var/backups/systema/reconstruction/staging/reference.json
+SYSTEMA_RECONSTRUCTION_STAGING_TARGET_URL=postgresql://systema_replay_staging@127.0.0.1:15433/systema_reconstruction_staging_target
+SYSTEMA_RECONSTRUCTION_STAGING_REFERENCE_URL=postgresql://systema_replay_staging@127.0.0.1:15433/systema_reconstruction_staging_reference
+SYSTEMA_ARCHIVE_ROOT=/var/lib/systema/archive
+SYSTEMA_ARCHIVE_CURRENT=/var/lib/systema/archive/current
+SYSTEMA_OFFSITE_REPOSITORY=/var/lib/systema/offsite
+SYSTEMA_OFFSITE_PUSH_ENABLED=disabled
+SYSTEMA_OFFSITE_REMOTE_NAME=offsite
+SYSTEMA_OFFSITE_EXPECTED_REMOTE=<exact-ssh-remote-url>
+
+SYSTEMA_PUBLIC_MAX_AGE=7200
+SYSTEMA_REPLAY_MAX_AGE=108000
+SYSTEMA_WITNESS_MAX_AGE=3600
+SYSTEMA_FORGE_ROLE_MAX_AGE=900
+# Keeper-deferred checks (only replay-prod / replay-staging) are exported with deferred="true" and do not
+# fail the watchdog. Leave empty once the clean-reconstruction ceremony evidence exists.
+SYSTEMA_WATCHDOG_DEFERRED_CHECKS=
+# A proof that cannot exist for this realm (only replay-prod/replay-staging) may be retired with a reason:
+# not evaluated, not red, named RETIRED on every run and exported as systema_ops_check_retired.
+# Production retires replay-prod: no database snapshot was frozen at the log's genesis (keeper, 2026-10-06).
+SYSTEMA_WATCHDOG_RETIRED_CHECKS=
+SYSTEMA_WATCHDOG_RETIRED_REASON=
+# Production is the unattended default and has no staging dependency. Use the script's strict
+# `--tier staging` or `--tier both` mode with a corresponding explicit status roster for a
+# separately scheduled disposable-staging rehearsal.
+SYSTEMA_WATCHDOG_PROD_STATUS_SPECS="publish-prod:7200 privacy-prod:108000 replication-prod:7200 backup-prod:108000 restore-data-prod:691200 restore-full-prod:2764800 verify-pins-prod:108000 checkpoint:108000 shadow-diff-prod:108000 archive-export:108000"
+# These rosters are consumed only by an explicit manual/scheduled staging or both-realm watchdog.
+SYSTEMA_WATCHDOG_STAGING_STATUS_SPECS="publish-staging:7200 privacy-staging:108000 replication-staging:7200 backup-staging:108000 restore-data-staging:691200 restore-full-staging:2764800 verify-pins-staging:108000 shadow-diff-staging:108000"
+SYSTEMA_WATCHDOG_BOTH_STATUS_SPECS="publish-both:7200 privacy-both:108000 replication-both:7200 backup-prod:108000 backup-staging:108000 restore-data-prod:691200 restore-data-staging:691200 restore-full-prod:2764800 restore-full-staging:2764800 verify-pins-prod:108000 verify-pins-staging:108000 checkpoint:108000 shadow-diff-prod:108000 shadow-diff-staging:108000 archive-export:108000"
+
+# Public fingerprints, not keys. Full restore drills fail closed until exact 64-hex values exist.
+SYSTEMA_OFFICE_KEY_FINGERPRINTS="<fingerprint-1> <fingerprint-2> <fingerprint-3>"
+SYSTEMA_OFFICE_KEY_ITERATIONS=600000

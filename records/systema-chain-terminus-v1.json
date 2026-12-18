@@ -1,0 +1,28 @@
+{
+  "schema": "systema.chain-archive-terminus.v1",
+  "subject": {
+    "service": "systema-chain",
+    "deployment": "production",
+    "protocol": "Systema proof-of-contribution ledger",
+    "genesisHeight": 0,
+    "genesisHash": "49d23c53fefefad2be3a09d066209fca5555e0ca76a1433711331ea2294fd62b"
+  },
+  "terminus": {
+    "height": 24488,
+    "hash": "a871a3924196415a1a933e40b42ee98a7a086b1afce8b05c47e0df7a4c8c3852",
+    "effectiveAt": "2026-08-18T05:10:03.431Z",
+    "meaning": "This is the final block of the archived production ledger."
+  },
+  "closure": {
+    "scope": "All POST writes to this ledger are closed.",
+    "writeResponse": "HTTP 410 Gone",
+    "reads": "The archive remains readable and verifies from genesis through the terminus.",
+    "attestationSuccessor": "POST https://systema.quartermachines.website/api/attest"
+  },
+  "authority": {
+    "amendmentId": "amendment-13",
+    "docHash": "3f1a489d276fcfaafae005f9f4607ec070644f1ca0fe2ff2a838a83063ae7d48",
+    "productionRatificationSeq": 638,
+    "productionRatificationEventHash": "4573939cad85708ec81c985ef870ba8b25e55f11b20b5218e085532e0df773e6"
+  }
+}

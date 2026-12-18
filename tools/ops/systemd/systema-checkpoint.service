@@ -1,0 +1,40 @@
+[Unit]
+Description=Publish the Systema record checkpoint to World Chain
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-checkpoint
+Group=systema-checkpoint
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/ops.conf
+Environment=SYSTEMA_OPS_STATUS_DIR=/var/backups/systema/status/checkpoint
+Environment=SYSTEMA_CHECKPOINT_LEDGER=/var/backups/systema/status/checkpoint/checkpoint.log
+Environment=SYSTEMA_CHECKPOINT_PUBLIC_MARKER=/var/lib/systema/containers/status/production/checkpoint/last-success.json
+LoadCredential=checkpoint-password:/etc/systema/credentials/checkpoint/checkpoint-password
+LoadCredential=checkpoint-keystore:/etc/systema/credentials/checkpoint/checkpoint-keystore
+ExecStart=/usr/local/libexec/systema-release-exec systema-checkpoint.sh
+TimeoutStartSec=30min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /usr/local/bin/cast
+ReadWritePaths=/var/lib/systema/records/prod/checkpoints /var/lib/systema/containers/status/production/checkpoint /var/backups/systema/status/checkpoint
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

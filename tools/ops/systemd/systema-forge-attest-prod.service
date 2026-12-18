@@ -1,0 +1,43 @@
+[Unit]
+Description=Systema production isolated Forge checkpoint attestor
+After=network-online.target
+Wants=network-online.target
+OnFailure=systema-ops-alert@%n.service
+
+[Service]
+Type=oneshot
+User=systema-forge-verifier
+Group=systema-forge-publishers
+SupplementaryGroups=systema-forge-readers systema-forge-cosignatures
+WorkingDirectory=/
+EnvironmentFile=/etc/systema/forge-prod.conf
+LoadCredential=verifier-password:/etc/systema/credentials/forge-prod/verifier-password
+LoadCredential=verifier-keystore:/etc/systema/credentials/forge-prod/verifier-keystore
+Environment=SYSTEMA_PROD_LIFECYCLE_ROLE=attest
+ExecStart=/usr/local/libexec/systema-release-exec forge-v3-lifecycle-prod.sh
+TimeoutStartSec=45min
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateMounts=true
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/systema/releases /var/lib/systema/records/prod
+ReadWritePaths=/var/lib/systema/witness/prod /var/lib/systema/scratch/forge-attest/prod
+MemoryMax=2G
+TasksMax=256
+CPUQuota=200%

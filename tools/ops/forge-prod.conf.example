@@ -1,0 +1,15 @@
+# Nonsecret configuration for production Forge services. Install as
+# /etc/systema/forge-prod.conf, root:root 0644, after replacing every placeholder.
+SYSTEMA_ENVIRONMENT=production
+SYSTEMA_PROD_LIFECYCLE_MODE=observe
+SYSTEMA_PROD_FORGE_RPC_URL=<approved-world-chain-mainnet-rpc-url>
+SYSTEMA_PROD_APP_URL=http://127.0.0.1:3009
+# Numeric uid of the production Node container that receives the read-only lifecycle token bind.
+SYSTEMA_PROD_APP_UID=<positive-numeric-uid>
+SYSTEMA_CAST_BIN=/usr/local/bin/cast
+SYSTEMA_CAST_SHA256=<64-lowercase-hex>
+PROD_WITNESS_DIR=/var/lib/systema/witness/prod
+SYSTEMA_PROD_RECORD_ROOT=/var/lib/systema/records/prod
+PROD_ATTEST_SCRATCH_ROOT=/var/lib/systema/scratch/forge-attest/prod
+PROD_FORGE_AUTHORITY_ROOT=/etc/systema/authority/forge-prod
+SYSTEMA_PROD_LIFECYCLE_DIR=/etc/systema/credentials/production/forge-lifecycle

@@ -1,0 +1,17 @@
+# Nonsecret configuration for the disposable Sepolia lifecycle. Install as
+# /etc/systema/forge-staging.conf, root:root 0644, after replacing every placeholder.
+SYSTEMA_ENVIRONMENT=staging
+SYSTEMA_STAGING_FORGE_RPC_URL=<approved-world-chain-sepolia-rpc-url>
+SYSTEMA_STAGING_APP_URL=http://127.0.0.1:3019
+SYSTEMA_CAST_BIN=/usr/local/bin/cast
+SYSTEMA_CAST_SHA256=<64-lowercase-hex>
+# Numeric uid used by the staging application container to create melt requests.
+SYSTEMA_STAGING_APP_UID=<positive-numeric-uid>
+STAGING_WITNESS_DIR=/var/lib/systema/witness/staging
+SYSTEMA_STAGING_RECORD_ROOT=/var/lib/systema/records/staging
+STAGING_RECORD_FILE=/var/lib/systema/records/staging/events.jsonl
+STAGING_ATTEST_SCRATCH_ROOT=/var/lib/systema/scratch/forge-attest/staging
+STAGING_MELT_REQUEST_DIR=/var/lib/systema/containers/data/staging/melt-requests
+STAGING_MELT_READY_FILE=/var/lib/systema/containers/status/staging/melt/enabled
+STAGING_FORGE_AUTHORITY_ROOT=/etc/systema/authority/forge-staging
+SYSTEMA_STAGING_LIFECYCLE_DIR=/etc/systema/credentials/staging/forge-lifecycle
