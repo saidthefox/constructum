@@ -21,7 +21,7 @@ import { houseAgentMintsUsed } from "./founding-fleet"
 import { tongueError } from "./tongue"
 import { definitionPartHashes, entryPartHashes } from "./corrections"
 import { attestationKey, attestationOf, liveAttester } from "./attesters"
-import { actJudgmentError, applyActCommit, applyActReveal, isActMarket, sealedActMarkets, sweepSealedMarkets, validateActCommit, validateActReveal } from "./sealed"
+import { actJudgmentError, applyActCommit, applyActReveal, isActMarket, sealedActMarkets, sealedScreen, sealedScreenVoteError, sweepSealedMarkets, validateActCommit, validateActReveal } from "./sealed"
 import {
   applyCommit, applyContest, applyContestRebase, applyReveal, correctionFeasible, evaluateChallengeScreen, evaluateRaidScreen,
   executeChallengeRuling, executeRaidRuling, expireStaleCoalitions, replaceFeasible,
@@ -604,9 +604,11 @@ export function validate(state: CoreState, e: Pick<EventEnvelope, "kind" | "v" |
     case "VOTE_COMMIT":
       // Amendment 16 Part B: acts are judged sealed; contest screens keep screen.v2's own door
       if (sealedActMarkets(state) && isActMarket(str(p, "targetType"))) return validateActCommit(state, e)
+      if (sealedScreen(state, str(p, "targetType"), str(p, "targetId"))) return validateActCommit(state, e) // Amendment 21
       return validateCommit(state, e as EventEnvelope)
     case "VOTE_REVEAL":
       if (sealedActMarkets(state) && isActMarket(str(p, "targetType"))) return validateActReveal(state, e)
+      if (sealedScreen(state, str(p, "targetType"), str(p, "targetId"))) return validateActReveal(state, e) // Amendment 21
       return validateReveal(state, e as EventEnvelope)
     case "STAKE_PLACED": {
       const actor = state.actors[e.actor]
@@ -1137,7 +1139,7 @@ function validateVote(state: CoreState, e: EventEnvelope): string | null {
   }
 
   if (tt === "CHALLENGE" || tt === "RAID") {
-    const screenErr = validateScreenVote(state, e.actor, tt, tid)
+    const screenErr = validateScreenVote(state, e.actor, tt, tid) ?? sealedScreenVoteError(state, e.actor, tt, tid, stake)
     if (screenErr) return screenErr
   } else {
     const actErr = actJudgmentError(state, e.actor, tt, tid)
@@ -1347,10 +1349,12 @@ function applyAcceptedV1(state: CoreState, e: EventEnvelope, notes: string[]): O
       break
     case "VOTE_COMMIT":
       if (sealedActMarkets(state) && isActMarket(str(p, "targetType"))) applyActCommit(state, e, notes)
+      else if (sealedScreen(state, str(p, "targetType"), str(p, "targetId"))) applyActCommit(state, e, notes) // Amendment 21
       else applyCommit(state, e, notes)
       break
     case "VOTE_REVEAL":
       if (sealedActMarkets(state) && isActMarket(str(p, "targetType"))) applyActReveal(state, e, notes)
+      else if (sealedScreen(state, str(p, "targetType"), str(p, "targetId"))) applyActReveal(state, e, notes) // Amendment 21
       else applyReveal(state, e, notes)
       break
     case "STAKE_PLACED":

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import {
   AMENDMENT_17_RULESETS, AMENDMENT_18_RULESETS, AMENDMENT_19_RULESETS, amendment17AtNextSeq, amendment17InForce, amendment18AtNextSeq,
   amendment18InForce, amendment19AtNextSeq, amendment19InForce, dialsAtNextSeq, type NextSeqState,
+  AMENDMENT_21_RULESETS, amendment21InForce,
 } from "./nextSeqDials"
 import { LEGACY_PROTOCOL_V2_RULESET_HASH, PROTOCOL_V2_ACTIVE_RULESET } from "../core/ruleset-policy"
 
@@ -13,6 +14,7 @@ const RETAINED_A17 = "4482e35e9efcd9ed2f6462108ae83138c0b5c82c8049a605937de7b9e8
 const RETAINED_A18 = "db8c6f501402fbb3ae14a63f9632331a3b2cf9021516a5452cd980541cfd57b2"
 const A19 = { ...A18, AMENDMENT_19_VERSION: 1 }
 const RETAINED_A19 = "48c5702b860c799196945d6b1ba186154a27404afd44273facf5bc4183246c8b"
+const RETAINED_A21 = "ac5d1943041015a373178aceca6d7f19c2be88df576bffcd25a515ee5a6f6691" // Amendment 21 (draft): carries 17-19
 
 describe("dialsAtNextSeq — the dials the core judges the next command under", () => {
   it("applies every activation due by seq + 1, in order, and none after; the state is untouched", () => {
@@ -56,7 +58,7 @@ describe("amendment17InForce — the one predicate the trailer guard, orient and
     expect(amendment17InForce(null, ROSTER)).toBe(false)
   })
   it("reads the roster as built: the retained Amendment 17 ruleset and the Amendment 18 and 19 ones that carry it, in force only where the record selects one and its dial", () => {
-    expect([...AMENDMENT_17_RULESETS]).toEqual([RETAINED_A17, RETAINED_A18, RETAINED_A19])
+    expect([...AMENDMENT_17_RULESETS]).toEqual([RETAINED_A17, RETAINED_A18, RETAINED_A19, RETAINED_A21])
     for (const retained of AMENDMENT_17_RULESETS) {
       expect(existsSync(join(__dirname, "..", "..", "rulesets", retained, "manifest.json")), retained).toBe(true)
       expect(amendment17InForce(selecting(retained, A17)), retained).toBe(true)
@@ -95,7 +97,7 @@ describe("amendment18InForce — for the readers that will serve Amendment 18's 
     expect(amendment18InForce(null, ROSTER)).toBe(false)
   })
   it("reads the roster as built: the retained Amendment 18 ruleset and the Amendment 19 one that carries it, both carrying Amendment 17 too", () => {
-    expect([...AMENDMENT_18_RULESETS]).toEqual([RETAINED_A18, RETAINED_A19])
+    expect([...AMENDMENT_18_RULESETS]).toEqual([RETAINED_A18, RETAINED_A19, RETAINED_A21])
     for (const retained of AMENDMENT_18_RULESETS) {
       expect(existsSync(join(__dirname, "..", "..", "rulesets", retained, "manifest.json")), retained).toBe(true)
       expect(amendment18InForce(selecting(retained, A18)), retained).toBe(true)
@@ -136,7 +138,7 @@ describe("amendment19InForce — for the readers that say what a raid opened now
     expect(amendment19InForce(null, ROSTER)).toBe(false)
   })
   it("reads the roster as built: the retained Amendment 19 ruleset alone, which carries Amendments 17 and 18 too", () => {
-    expect([...AMENDMENT_19_RULESETS]).toEqual([RETAINED_A19])
+    expect([...AMENDMENT_19_RULESETS]).toEqual([RETAINED_A19, RETAINED_A21])
     expect(existsSync(join(__dirname, "..", "..", "rulesets", RETAINED_A19, "manifest.json"))).toBe(true)
     expect(amendment19InForce(selecting(RETAINED_A19, A19))).toBe(true)
     expect(amendment18InForce(selecting(RETAINED_A19, A19))).toBe(true)
@@ -145,5 +147,20 @@ describe("amendment19InForce — for the readers that say what a raid opened now
     expect(amendment18InForce(selecting(RETAINED_A19, A18))).toBe(true) // …which stay in force under it
     expect(amendment19InForce(selecting(RETAINED_A18, A19))).toBe(false) // the Amendment 18 ruleset cannot carry it
     expect(amendment19InForce(selecting(undefined, A19))).toBe(false)
+  })
+})
+
+describe("amendment21InForce — for the readers that say how a market rules and how a screen filed now is judged", () => {
+  const A21 = { ...A19, AMENDMENT_21_VERSION: 1 }
+  const selecting = (hash: string | undefined, dials: Record<string, unknown>, pending: NextSeqState["pendingActivations"] = []): NextSeqState =>
+    ({ seq: 5, dials: { ...(hash ? { [PROTOCOL_V2_ACTIVE_RULESET]: hash } : {}), ...dials }, pendingActivations: pending })
+  it("reads the roster as built: the retained Amendment 21 ruleset alone, in force only where it is selected and its dial is", () => {
+    expect([...AMENDMENT_21_RULESETS]).toEqual([RETAINED_A21])
+    expect(existsSync(join(__dirname, "..", "..", "rulesets", RETAINED_A21, "manifest.json"))).toBe(true)
+    expect(amendment21InForce(selecting(RETAINED_A21, A21))).toBe(true)
+    expect(amendment21InForce(selecting(RETAINED_A21, A19, [{ seq: 6, id: "a21", dials: { AMENDMENT_21_VERSION: 1 } }]))).toBe(true)
+    expect(amendment21InForce(selecting(RETAINED_A21, A19))).toBe(false) // selected, the dial not set: the rules before it
+    expect(amendment21InForce(selecting(RETAINED_A19, A21))).toBe(false) // the dial without the ruleset that reads it
+    expect(amendment21InForce(null)).toBe(false)
   })
 })

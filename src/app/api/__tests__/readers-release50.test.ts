@@ -11,6 +11,11 @@ import type { CoreState } from "@/core/types"
  * branch's; this branch must keep matching it. Its world has Amendment 16 in force and Amendment 17 absent, as
  * production stands: entries, definitions, an edge, a label, an attestation, a raid, live, upheld and dismissed
  * challenges, and a provisional filing.
+ *
+ * Re-recorded 2026-12-17 with exactly three deliberate differences from release 50 (the incoherence register's surface
+ * fixes, nothing a correction touches): a REPLACE screen on /api/pending and /api/contested serves its proposed
+ * successor (`replacementSpec`); /api/schema says /api/log is a summarized feed and names the record itself; /api/orient
+ * names the votes-review feed as your own key's or MCP `reconsider`. Any other difference is still a defect.
  */
 
 const h = vi.hoisted(() => ({ state: null as unknown, events: [] as unknown[], tables: {} as Record<string, unknown[]>, log: [] as string[] }))

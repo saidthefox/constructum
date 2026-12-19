@@ -165,6 +165,21 @@ export function amendment19Version(dials: Record<string, unknown>): 0 | 1 {
   if (raw === 1) return 1
   throw new Error(`Amendment 19 v${String(raw)} is ratified but not implemented in this reducer — upgrade before folding`)
 }
+/**
+ * Amendment 21 — the head count (drafted 2026-12-17 on the keeper's two answers of that day). ABSENT means 0, the
+ * rules in force before it; the amendment's activation sets 1. Under it a ruling counts judges, not reputation: a
+ * market crosses when two-thirds of its staked judges stand on one side, still at least two of them (Amendment 18
+ * decision 62), and the stakes decide only what each judge wins or forfeits (Laws 18, 19). Same discipline as
+ * AMENDMENT_19_VERSION: never in GENESIS_DIALS, a version this reducer does not implement halts the fold, and the
+ * dial policy refuses it without AMENDMENT_19_VERSION. It has no other dial.
+ */
+export const AMENDMENT_21_VERSION = "AMENDMENT_21_VERSION"
+export function amendment21Version(dials: Record<string, unknown>): 0 | 1 {
+  const raw = dials[AMENDMENT_21_VERSION]
+  if (raw === undefined) return 0
+  if (raw === 1) return 1
+  throw new Error(`Amendment 21 v${String(raw)} is ratified but not implemented in this reducer — upgrade before folding`)
+}
 /** A nonnegative integer dial that may be absent (then `absent`). */
 export const dialBigOr = (dials: Record<string, unknown>, key: string, absent: bigint): bigint =>
   dials[key] === undefined ? absent : dialBig(dials, key)
@@ -208,6 +223,7 @@ const POSITIVE_INTEGER_DIALS = new Set([
   "AMENDMENT_18_VERSION", // Amendment 18 — absent means 0
   "MARKET_ROUND_CAP", // Amendment 18 decision 66 — absent means no cap
   "AMENDMENT_19_VERSION", // Amendment 19 — absent means 0
+  "AMENDMENT_21_VERSION", // Amendment 21 — absent means 0
   "ATTESTATIONS_PER_DAY", // Amendment 16 Part A — per named attester per UTC day
   "FILING_CAP", "FILING_REGEN_MS", "INFLIGHT_CAP", "QUORUM_RULE_VERSION",
   "QUORUM_FLOOR", "QUORUM_CEILING", "JUDGE_WINDOW_MS", "EDGE_DECAY_K",
@@ -308,6 +324,9 @@ export function dialPolicyError(dials: Record<string, unknown>): string | null {
   }
   if (dials[AMENDMENT_19_VERSION] !== undefined && dials[AMENDMENT_18_VERSION] === undefined) {
     return "Amendment 19 needs Amendment 18: a failed raid's forfeit leaves standing the attestations Amendment 18's decision 64 left open"
+  }
+  if (dials[AMENDMENT_21_VERSION] !== undefined && dials[AMENDMENT_19_VERSION] === undefined) {
+    return "Amendment 21 needs Amendment 19: its head count is drafted against the screens and raids as Amendment 19 left them"
   }
   const floor = dials.QUORUM_FLOOR
   const ceiling = dials.QUORUM_CEILING

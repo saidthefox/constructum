@@ -231,6 +231,15 @@
       ]
     },
     {
+      "rulesetHash": "ac5d1943041015a373178aceca6d7f19c2be88df576bffcd25a515ee5a6f6691",
+      "path": "rulesets/ac5d1943041015a373178aceca6d7f19c2be88df576bffcd25a515ee5a6f6691",
+      "status": "candidate",
+      "protocols": [
+        1,
+        2
+      ]
+    },
+    {
       "rulesetHash": "b4345092bce3a3e1294acfa73ee2e4d7637f80b6e92af7d2f9fa8faf563462e7",
       "path": "rulesets/b4345092bce3a3e1294acfa73ee2e4d7637f80b6e92af7d2f9fa8faf563462e7",
       "status": "compatibility-baseline",

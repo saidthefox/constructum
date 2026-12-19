@@ -168,7 +168,7 @@ export async function GET(request: NextRequest) {
         fromSeq: oldest ? Number(oldest.seq) : null,
         fromTs: oldest ? String(oldest.ts) : null,
       },
-      note: "the event log IS the record (DECOSTUME Phase 3); the chain is archived at its final block and no longer written",
+      note: "the event log IS the record (DECOSTUME Phase 3); the chain is archived at its final block and no longer written. This feed summarizes each event (no stakes, reasoning, commitments, successors or correction values); the record itself, line for line and hash-chained, is GET /log/manifest.json and its segments",
       events,
     }, { headers: { "access-control-allow-origin": "*" } })
   } catch (err) {

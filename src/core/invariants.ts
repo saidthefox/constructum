@@ -45,9 +45,18 @@ const noOpenMarketOnRuledActs: Check = s => {
       for (const st of s.stakes[key] ?? []) if (st.status === "OPEN") return `open stake on dead act ${id}`
     }
   }
-  // Amendment 16 Part B: a sealed round exists only on a still-provisional act
+  // Amendment 16 Part B: a sealed round exists only on a still-provisional act — or, under Amendment 21, on a
+  // sealed contest screen still open (a pending challenge, a raid at its screen), and only there waits for a seal
   for (const key of Object.keys(s.sealed ?? {})) {
     const id = key.slice(key.indexOf(":") + 1)
+    if (key.startsWith("CHALLENGE:") || key.startsWith("RAID:")) {
+      const screen = key.startsWith("CHALLENGE:") ? s.challenges[id] : s.raids[id]
+      if (!screen?.sealedVotes) return `sealed market ${key} on a screen not filed under Amendment 21`
+      if (key.startsWith("CHALLENGE:") ? (screen as { status: string }).status !== "PENDING" : (screen as { status: string }).status !== "SCREEN") return `sealed round open on concluded screen ${id}`
+      if (s.sealed![key].freshReveal && s.sealed![key].round < 2) return `sealed market ${key} is stamped freshReveal in round ${s.sealed![key].round}`
+      continue
+    }
+    if (s.sealed![key].phase === "SEAL") return `act market ${key} waits for a seal — only a screen does (Amendment 21)`
     const a = s.acts[id]
     if (!a || targetKey(a.kind, a.id) !== key) return `sealed market ${key} names no act`
     if (a.status !== "PROVISIONAL") return `sealed round open on ruled act ${id}`

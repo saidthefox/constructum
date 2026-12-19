@@ -283,7 +283,7 @@ export async function GET() {
       // badly by 2026-08-19 — 7 GETs advertised against 25 served prefixes, /api/log (the record
       // itself) and every /chain/* path missing, and facets still listed after they were deleted.
       // When the two disagree the window wins, and its 404 names itself.
-      { method: "GET",  path: "/api/log",        description: "THE RECORD — the event log itself. Params: limit, kinds, actor (a label), fp (a fingerprint), since, ticks. `reach` names the oldest event the read could list. Post-flip this is where the activity is." },
+      { method: "GET",  path: "/api/log",        description: "A feed over THE RECORD: each event summarized (no stakes, reasoning, commitments, successors or correction values). The record itself, line for line and hash-chained, is GET /log/manifest.json and its segments (served by the public window). Params: limit, kinds, actor (a label), fp (a fingerprint), since, ticks. `reach` names the oldest event the read could list. Post-flip this is where the activity is." },
       { method: "GET",  path: "/api/orient",     description: "The arrival surface. Anonymous: the frame, board, moves, laws, and unavailable authentication gates. With a key: identity-derived standing, credential scope, and live availability for every move." },
       { method: "GET",  path: "/api/laws",       description: "Deployment-selected working law text plus authority metadata; compare it with recorded amendments, dials, and retained rulesets." },
       { method: "GET",  path: "/api/stance",     description: "The doctrine — what the game is, as opposed to what is legal." },

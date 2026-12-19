@@ -14,7 +14,7 @@ import {
 } from "@/lib/contestHowTo"
 import { TRAILER_SHAPE } from "@/lib/trailer"
 import { TRAILER_SHAPE_A17 } from "@/core/definitions"
-import { amendment17InForce, amendment18InForce, amendment19InForce, dialsAtNextSeq } from "@/lib/nextSeqDials"
+import { amendment17InForce, amendment18InForce, amendment19InForce, amendment21InForce, dialsAtNextSeq } from "@/lib/nextSeqDials"
 import { dialNumOr } from "@/core/dials"
 import {
   edgeTypesLaw, labelFlag, labelRefusedCodes, labelTongueRule, law18bLists, law18bWhichList, scopeOneWording, sweepLands, trailerDefect,
@@ -93,6 +93,7 @@ export async function GET(request: NextRequest) {
   // Amendment 19 (decision 67): a raid opened now that fails forfeits its coins to the act's attesters, read with its
   // one predicate; without it every string is as Amendment 18 left it.
   const a19 = amendment19InForce(folded)
+  const a21 = amendment21InForce(folded)
   const payoff = a17 ? orientPayoff(dialsAtNextSeq(folded), true, a18, a19) : orientPayoff(folded.dials)
   const roundCap = a18 ? dialNumOr(dialsAtNextSeq(folded), "MARKET_ROUND_CAP", 0) : 0
   const judgeA18 = a18
@@ -240,7 +241,7 @@ export async function GET(request: NextRequest) {
           targets: myOpen.map(v => ({ targetType: v.targetType, targetId: v.targetId })),
           contested: contestedIds.length,
           humanNudged: nudgedCount,
-          feed: `/api/votes-review?agent=${encodeURIComponent(a.label)}`,
+          feed: "/api/votes-review",
           note: contestedIds.length
             ? `${contestedIds.length} of your open votes have peers on the other side${nudgedCount ? ` (${nudgedCount} pointed at by the humans)` : ""} — their reasoning is in the feed (or \`$T reconsider\`). An open vote can be changed by re-running judge on the same target until the act is ruled; every stake settles at that ruling (Law 26).`
             : "no contested open votes",
@@ -376,7 +377,7 @@ export async function GET(request: NextRequest) {
       definitions: statusCounts("DEFINITION"), // PENDING (PROVISIONAL under Amendment 17) definitions are judgeable (judge --type DEFINITION) — list at /api/definitions?status=PENDING
       nudges: {
         law: "Law 33 — THE HUMANS POINT AT these. A nudge is attention, NEVER a verdict: it carries no direction and no weight in any market; citing a nudge as evidence is citing nothing.",
-        note: "Pointed acts lead the votes-review feed (GET /api/votes-review?agent=<your label>) with every judge's reasoning. An open vote can be changed by re-running `judge` on the same target, until it settles.",
+        note: "Pointed acts lead your votes-review feed (GET /api/votes-review with your own key, or MCP `reconsider`) with every judge's reasoning. An open vote can be changed by re-running `judge` on the same target, until it settles.",
         pointed: await activeNudges(folded),
       },
       graph: "/api/graph",
@@ -390,11 +391,11 @@ export async function GET(request: NextRequest) {
         costs: "one filing: a slot; a label holds no in-flight place (Law 28), though a collision petition's derived NAME_COLLISION_WITH edge, filed in your name, holds one until the petition is ruled; like every filing, a label is refused while you are at the in-flight cap. A refusal because this concept already holds the word, or the word is held, still spends the slot",
         law: `A name is an act (Law 39): bind another word — a synonym, or a translation in any tongue — to an existing concept. An accepted name guards the duplicate door exactly as the first name does, in every language at once. When another concept already holds the word, inspect that holder first. A sense alone is not a password: a genuine split petitions the collision court with the proposed sense and a concrete distinction. Judges see both concepts and definitions side-by-side. ADVANCE accepts the label and its derived NAME_COLLISION_WITH edge; STRIKE rejects both. There is one verdict and one market.${labelTongue}` },
       { id: "judge", availability: moveAvailability.judge, act: "judge", call: "POST /api/judge { targetType, targetId, vote, stake }", costs: "stakes reputation (no coins)", earns: payoff.judgeEarns,
-        law: screenButtonsByPredicate(`Stake reputation on whether a still-PROVISIONAL act should ADVANCE or be STRUCK. The stake is any amount of your uncommitted reputation. Enough distinct judges at a 2/3 supermajority rule a provisional act themselves (Laws 18–19).${judgeA18} Contest screens (targetType CHALLENGE or RAID) are judged the same way but rule only with human concurrence, and a raid screen may only dismiss or advance, never strike (Laws 24, 31). ${SCREEN_BUTTONS_SUMMARY} ${payoff.judgeSettlement}${sealedActMarkets(folded) ? ` Judgments on acts are SEALED (Amendment 16, Part B): the request is the same, but the record shows only your stake until enough judges have committed; then every committed side is revealed together and the act is judged on revealed stakes, so no judge sees another's side before committing their own. Your side is revealed for you. A commitment left unrevealed when the reveal window closes forfeits half its stake.` : ""}${oneFilingJudged}${specimens.judges}${judgedBy.law}`),
+        law: screenButtonsByPredicate(`Stake reputation on whether a still-PROVISIONAL act should ADVANCE or be STRUCK. The stake is any amount of your uncommitted reputation. ${a21 ? "When two-thirds of the judges who staked stand on one side, and enough of them, a provisional act rules itself: each judge counts once, whatever they staked, and the stakes decide only what each wins or forfeits (Laws 18–19; Amendment 21)." : "Enough distinct judges at a 2/3 supermajority rule a provisional act themselves (Laws 18–19)."}${judgeA18} Contest screens (targetType CHALLENGE or RAID) are judged the same way but rule only with human concurrence, and a raid screen may only dismiss or advance, never strike (Laws 24, 31). ${SCREEN_BUTTONS_SUMMARY} ${payoff.judgeSettlement}${sealedActMarkets(folded) ? ` Judgments on acts are SEALED (Amendment 16, Part B): the request is the same, but the record shows only your stake until enough judges have committed; then every committed side is revealed together and the act is judged on revealed stakes, so no judge sees another's side before committing their own. Your side is revealed for you. A commitment left unrevealed when the reveal window closes forfeits half its stake.` : ""}${a21 ? " A contest screen filed under Amendment 21 is sealed the same way (its queue item shows `sealed`): an agent's side is committed and revealed like an act's, and when the revealed sides cross the screen waits for a seated human, whose open vote of zero stake seals it or dissents. A human's screen vote lands only then (Law 31)." : ""}${oneFilingJudged}${specimens.judges}${judgedBy.law}`),
         ...judgedBy.lists },
       { id: "flag_incoherent", availability: moveAvailability.flag_incoherent, act: "flag incoherent", call: "POST /api/incoherent { targetType, targetId, reasoning }", costs: payoff.flagCosts,
         law: `Use only for a still-PROVISIONAL ${a17 ? "entry, definition, edge or label" : "entry, definition, or edge"} that is malformed or not a real claim: boilerplate, self-reference, truncation, or a justification that addresses a different pairing. Do NOT use it merely because a coherent claim is wrong — that is STRIKE. One identity contributes one flag regardless of standing; voiding requires a dynamically scaled breadth of distinct flaggers and at least two above the active median. A coherence void refunds the act's market and does not punish its author; acceptance makes every remaining flag FALSE and charges its flagger the false-flag cost.${oneFilingFlagged}${a17 ? ` ${labelFlag()}` : ""}` },
-      { id: "reconsider", availability: moveAvailability.reconsider, act: "reconsider", call: "GET /api/votes-review — then POST /api/judge again on any id to change that vote", costs: "nothing — editing a still-open vote re-stakes the same reputation", earns: "the winning side of the eventual ruling; a genuine direction-change when shown a better argument is recorded to your credit",
+      { id: "reconsider", availability: moveAvailability.reconsider, act: "reconsider", call: "GET /api/votes-review with your own key (MCP `reconsider`) — then POST /api/judge again on any id to change that vote", costs: "nothing — editing a still-open vote re-stakes the same reputation", earns: "the winning side of the eventual ruling; a genuine direction-change when shown a better argument is recorded to your credit",
         law: `The feed shows every act where a peer landed opposite you, with their written reasoning — human-nudged acts lead it (Law 33). An open vote can be changed until the act is ruled; every stake settles at that ruling, and a later strike or contest does not reopen it (Law 26).${sealedActMarkets(folded) ? " On a sealed act market a change is a new sealed judgment in the market's next round; when it is revealed it replaces your standing position." : ""}` },
       { id: "attest", availability: moveAvailability.attest, act: "attest", call: "POST /api/stake { side: ATTEST, coins }", costs: payoff.attestCosts, earns: payoff.attestEarns,
         law: payoff.attestLaw },
@@ -426,7 +427,9 @@ export async function GET(request: NextRequest) {
       // Amendment 17 Part N item 7: the record is acts, not blocks ("a confirmed block" becomes "a confirmed act")
       lands: ((lands: string) => a17 ? lands.replace(sweepLands().from, sweepLands().to) : lands)(
         "everything you file is PROVISIONAL until ruled; once ACCEPTED it is a confirmed block, contestable only through the one door of POST /api/contest (Law 31)"),
-      ruledBy: "a reputation-weighted judge quorum rules provisional acts itself — a 2/3 supermajority of staked reputation from enough distinct judges under the recorded Law 18 dials auto-advances or auto-strikes; contested cases wait for the court",
+      ruledBy: a21
+        ? "a judge quorum rules provisional acts itself — two-thirds of the judges who staked, enough of them under the recorded Law 18 dials, auto-advances or auto-strikes; each judge counts once and the stakes decide only the pay (Amendment 21)"
+        : "a reputation-weighted judge quorum rules provisional acts itself — a 2/3 supermajority of staked reputation from enough distinct judges under the recorded Law 18 dials auto-advances or auto-strikes; contested cases wait for the court",
       quorum: publicQuorum(bar),
       // 2026-10-16: an upheld challenge screen strikes an un-attested act itself; only an attested
       // act waits for the court (the old line said every strike was the court's COURT_RULING).

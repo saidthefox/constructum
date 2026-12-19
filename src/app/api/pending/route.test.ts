@@ -170,6 +170,38 @@ describe("GET /api/pending — what a judge of a contest screen is shown", () =>
     expect(screen.buttons).not.toContain("Upheld,")
   })
 
+  // 2026-12-17: the keeper's seal card printed "Its proposed successor is not served on this screen" on every REPLACE,
+  // because no route served it; the agents' tools read it from /api/challenges, so only the human seal was blind to it.
+  it("serves a REPLACE screen's proposed successor, so the seal is judged on what it seats", async () => {
+    const base = h.state()
+    const spec = { canonicalName: "short-time-fourier-transform", scopeJustification: "made by people", definitionBody: "a transform" }
+    h.state.mockReturnValue({ ...base, challenges: { [CHALLENGE]: { ...base.challenges[CHALLENGE], mode: "REPLACE", replacementSpec: spec } } })
+    h.challenges.mockResolvedValue((await h.challenges()).map((row: Record<string, unknown>) => ({ ...row, mode: "REPLACE" })))
+    const body = await (await GET(new NextRequest("http://systema.test/api/pending"))).json()
+    expect(body.contested.find((item: { id: string }) => item.id === CHALLENGE).replacementSpec).toEqual(spec)
+  })
+
+  it("serves no successor field on a screen that is not a REPLACE", async () => {
+    const body = await (await GET(new NextRequest("http://systema.test/api/pending"))).json()
+    expect(body.contested.find((item: { id: string }) => item.id === CHALLENGE)).not.toHaveProperty("replacementSpec")
+  })
+
+  // Amendment 21: a screen filed under it is judged sealed; its tally says so with its round and phase, never a side
+  it("marks a sealed screen's tally with its round, phase and commitments, and an open screen's not at all", async () => {
+    const base = h.state()
+    const commits = { a: { hash: "f".repeat(64), stakeMilli: 1000n, ts: base.ts } }
+    h.state.mockReturnValue({
+      ...base,
+      challenges: { [CHALLENGE]: { ...base.challenges[CHALLENGE], sealedVotes: true } },
+      sealed: { [`CHALLENGE:${CHALLENGE}`]: { phase: "COMMIT", phaseTs: base.ts, round: 2, commits } },
+    })
+    const body = await (await GET(new NextRequest("http://systema.test/api/pending"))).json()
+    const sealed = body.contested.find((item: { id: string }) => item.id === CHALLENGE)
+    expect(sealed.votes).toEqual({ judges: 0, humanVotes: 0, sealed: { round: 2, phase: "COMMIT", commitments: 1 } })
+    expect(JSON.stringify(sealed)).not.toContain("ADVANCE\"") // no side anywhere on the item
+    expect(body.contested.find((item: { id: string }) => item.id === RAID).votes).not.toHaveProperty("sealed")
+  })
+
   it("serves a raid whose opening filing is not in the record with no case rather than a guess", async () => {
     h.events.mockReturnValue([])
     const body = await (await GET(new NextRequest("http://systema.test/api/pending"))).json()

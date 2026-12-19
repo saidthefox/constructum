@@ -48,7 +48,7 @@ function decode(id: string, ciphertext: string): SealedIntentValue {
 
 export interface SealedCommitResult extends CommandResult {
   round?: number
-  phase?: "COMMIT" | "REVEAL"
+  phase?: "COMMIT" | "REVEAL" | "SEAL"
 }
 
 /** Seal a judge's side on an act and submit the commitment. */
@@ -117,7 +117,7 @@ export function scheduleSealedReveals(): void {
 export async function revealDue(): Promise<{ revealed: number; failed: number; swept: number }> {
   const state = foldState()
   if (!state) return { revealed: 0, failed: 0, swept: 0 }
-  const open = new Map<string, { key: string; fp: string; phase: "COMMIT" | "REVEAL" }>()
+  const open = new Map<string, { key: string; fp: string; phase: "COMMIT" | "REVEAL" | "SEAL" }>()
   for (const [key, market] of Object.entries(state.sealed ?? {})) {
     for (const [fp, commit] of Object.entries(market.commits)) open.set(commit.hash, { key, fp, phase: market.phase })
   }

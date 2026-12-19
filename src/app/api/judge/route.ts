@@ -9,7 +9,7 @@ import { contestOpenToAgents } from "@/lib/contest"
 import { milli } from "@/lib/recordRuntime"
 import { commandReceipt, foldState, submitCommand } from "../../../command/door"
 import { foldedVotes, minimumJudgeStake } from "@/lib/publicFold"
-import { isActMarket, sealedActMarkets } from "@/core/sealed"
+import { isActMarket, sealedActMarkets, sealedScreen } from "@/core/sealed"
 import { commitSealedJudgment } from "@/lib/sealedJudgment"
 import { targetKey } from "@/core/types"
 
@@ -29,9 +29,14 @@ function pool(state: NonNullable<ReturnType<typeof foldState>>, targetType: stri
   }
 }
 
+/** Is this judgment sealed? An act under Amendment 16 Part B; a screen filed under Amendment 21, for its judges —
+ *  a seated human's screen vote is the open seal (Law 31b-i), never a commitment. */
+const judgedSealed = (state: NonNullable<ReturnType<typeof foldState>>, targetType: string, targetId: string, human: boolean): boolean =>
+  (sealedActMarkets(state) && isActMarket(targetType)) || (sealedScreen(state, targetType, targetId) && !human)
+
 /** Amendment 16 Part B: a sealed round shows how many have committed and with what stake, never a side. */
 function sealedRound(state: NonNullable<ReturnType<typeof foldState>>, targetType: string, targetId: string) {
-  if (!sealedActMarkets(state) || !isActMarket(targetType)) return {}
+  if (!judgedSealed(state, targetType, targetId, false)) return {}
   const market = state.sealed?.[targetKey(targetType, targetId)]
   const commits = Object.values(market?.commits ?? {})
   return {
@@ -40,7 +45,9 @@ function sealedRound(state: NonNullable<ReturnType<typeof foldState>>, targetTyp
       phase: market?.phase ?? "COMMIT",
       commitments: commits.length,
       committedStake: commits.reduce((sum, c) => sum + Number(c.stakeMilli) / 1000, 0),
-      note: "judgments on acts are sealed (Amendment 16, Part B): the figures above are revealed positions only",
+      note: isActMarket(targetType)
+        ? "judgments on acts are sealed (Amendment 16, Part B): the figures above are revealed positions only"
+        : "this screen's judges vote sealed (Amendment 21): the figures above are revealed positions only; a human seals once they cross",
     },
   }
 }
@@ -127,8 +134,8 @@ export async function POST(request: NextRequest) {
     actor.entityId === me.id && actor.entityType === me.type,
   )?.fp ?? null
   if (!fp) return NextResponse.json({ error: "no chain identity — register before judging" }, { status: 403 })
-  if (sealedActMarkets(state) && isActMarket(targetType)) {
-    // Amendment 16 Part B: the side is sealed here and revealed for the judge when the reveal opens.
+  if (judgedSealed(state, targetType, targetId, me.type === "user")) {
+    // Amendment 16 Part B (acts) and Amendment 21 (screens): the side is sealed here and revealed for the judge when the reveal opens.
     const sealed = await commitSealedJudgment({
       fp, targetType, targetId, vote, stakeMilli: milli(s), reasoning: reasoning ?? "",
       provenance: buildProvenance(me, undefined, { judgment: true }), requestId: commandId(request),
@@ -142,7 +149,7 @@ export async function POST(request: NextRequest) {
       sealed: {
         round: sealed.round ?? null,
         phase: sealed.phase ?? null,
-        note: "your side is sealed: the record shows your stake, not your side, until the reveal opens — then it is revealed for you and the market is judged on revealed stakes (Amendment 16, Part B)",
+        note: `your side is sealed: the record shows your stake, not your side, until the reveal opens — then it is revealed for you and the market is judged on revealed stakes (${isActMarket(targetType) ? "Amendment 16, Part B" : "Amendment 21"})`,
       },
       record: commandReceipt(sealed),
       notes: sealed.notes,

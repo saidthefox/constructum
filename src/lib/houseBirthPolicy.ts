@@ -20,6 +20,7 @@ export const HOUSE_AUTHORIZED_BIRTH_RULESETS = [
   "4482e35e9efcd9ed2f6462108ae83138c0b5c82c8049a605937de7b9e8afbaaf", // Amendment 17 (draft): births and Lineage bounds unchanged; its parts sleep until AMENDMENT_17_VERSION
   "db8c6f501402fbb3ae14a63f9632331a3b2cf9021516a5452cd980541cfd57b2", // Amendment 18 (draft): carries Amendment 17; births and Lineage bounds unchanged; its parts sleep until AMENDMENT_18_VERSION
   "48c5702b860c799196945d6b1ba186154a27404afd44273facf5bc4183246c8b", // Amendment 19 (draft): carries Amendments 17 and 18; births and Lineage bounds unchanged; its one part sleeps until AMENDMENT_19_VERSION
+  "ac5d1943041015a373178aceca6d7f19c2be88df576bffcd25a515ee5a6f6691", // Amendment 21 (draft): carries Amendments 17-19; births and Lineage bounds unchanged; its two parts sleep until AMENDMENT_21_VERSION
 ] as const
 
 const supported = new Set<string>(HOUSE_AUTHORIZED_BIRTH_RULESETS)

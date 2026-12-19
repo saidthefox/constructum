@@ -23,6 +23,7 @@ vi.mock("@/lib/publicFold", () => ({ foldedVotes: vi.fn(() => []), minimumJudgeS
 vi.mock("@/core/sealed", () => ({
   isActMarket: vi.fn(() => true),
   sealedActMarkets: (...args: unknown[]) => h.sealed(...args),
+  sealedScreen: vi.fn(() => false), // Amendment 21: these judgments are on acts
 }))
 vi.mock("@/lib/sealedJudgment", () => ({ commitSealedJudgment: (...args: unknown[]) => h.commit(...args) }))
 vi.mock("../../../command/door", () => ({

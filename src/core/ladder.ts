@@ -3,7 +3,7 @@ import { EDGE_TYPES, RAID_LIVE, RETIRED_EDGE_TYPES, isDead, targetKey, claimName
 import { nameShapeErrorV16, sha256 } from "./canonical"
 import { nameNorm } from "./names"
 import { LIMITS, firstTooLong } from "./limits"
-import { CORRECT_AWARD_BASE, CORRECT_AWARD_REP_MILLI, amendment16Version, amendment17Version, amendment18Version, amendment19Version, dialBig, dialBool, dialNum, dialNumOr, payoffRuleVersion } from "./dials"
+import { CORRECT_AWARD_BASE, CORRECT_AWARD_REP_MILLI, amendment16Version, amendment17Version, amendment18Version, amendment19Version, amendment21Version, dialBig, dialBool, dialNum, dialNumOr, payoffRuleVersion } from "./dials"
 import {
   CORRECT_UPHELD, CORRECT_UPHELD_REFUND, correctionPartsFor, correctionValueError, definitionPartHashes, entryPartHashes,
   partHash, restoresReplacedValue, standingPartHash,
@@ -13,7 +13,7 @@ import { activeJudges, lineageOnlyAgentFps, quorumCrossing, quorumMinJudges } fr
 import { acceptedDefinitionHead, definitionPartsA17, examplesError, nextDefinitionVersion, trailerError } from "./definitions"
 import { drawJury, drawSeed, eligibleJurors, jurySize, nextSeed } from "./sortition"
 import {
-  forfeitRaidStakes, freeName, fxActSync, fxCoinCredit, fxCoinDebit, fxRep, fxStatus, refundMarketVotes, refundOpenStakes, ruleProvisionalAct, settleMarketVotes,
+  forfeitRaidStakes, freeName, fxActSync, releaseSealedMarket, fxCoinCredit, fxCoinDebit, fxRep, fxStatus, refundMarketVotes, refundOpenStakes, ruleProvisionalAct, settleMarketVotes,
   CONTEST_VOID_REFUND, RAID_FAILED_REFUND, settleOpenStakes, softHardF, strikeConfirmed, supersedeReplaced, voidContestsOn,
 } from "./effects"
 
@@ -318,6 +318,7 @@ export function applyContest(state: CoreState, e: EventEnvelope, notes: string[]
       raid = { id, targetType: tt, targetId: tid, status: "SCREEN", openedByFp: e.actor, frozenAttestBase: null, advancedTs: null }
       if (payoffRuleVersion(state.dials) >= 2) raid.openedTs = e.ts // Law 31e clock
       if (screenV2Active(state)) raid.v2 = { phase: "JURY", phaseTs: e.ts }
+      else if (amendment21Version(state.dials) >= 1) raid.sealedVotes = true // Amendment 21, read at the opening
       if (amendment17Version(state.dials) >= 1) raid.voidsWithTarget = true // Part P rider 1, read at the raid's opening
       if (amendment18Version(state.dials) >= 1) raid.voidsOnAnyFall = true // Amendment 18 decision 60, read at the opening
       state.raids[raid.id] = raid
@@ -355,6 +356,7 @@ export function applyContest(state: CoreState, e: EventEnvelope, notes: string[]
       ...(amendment18Version(state.dials) >= 1 ? { voidsOnAnyFall: true as const } : {}), // Amendment 18 decision 60
     }
     if (screenV2Active(state)) c.v2 = { phase: "JURY", phaseTs: e.ts } // the draw waits for the clock
+    else if (amendment21Version(state.dials) >= 1) c.sealedVotes = true // Amendment 21, read at the filing
     state.challenges[c.id] = c
     notes.push(`challenge opened ${c.id}`)
   }
@@ -465,12 +467,14 @@ function screenCrossing(state: CoreState, key: string, e: EventEnvelope, notes: 
 
 export function evaluateChallengeScreen(state: CoreState, c: Challenge, e: EventEnvelope, notes: string[]) {
   const verdict = screenCrossing(state, targetKey("CHALLENGE", c.id), e, notes, c)
+  if (verdict) releaseSealedMarket(state, targetKey("CHALLENGE", c.id)) // Amendment 21: the waiting market closes
   if (verdict) executeChallengeRuling(state, c, verdict, c.v2 ? "screen.v2" : "quorum.v1", e.seq, notes)
 }
 
 export function evaluateRaidScreen(state: CoreState, raid: Raid, e: EventEnvelope, notes: string[]) {
   const verdict = screenCrossing(state, targetKey("RAID", raid.id), e, notes, raid)
   if (!verdict) return
+  releaseSealedMarket(state, targetKey("RAID", raid.id)) // Amendment 21: the waiting market closes
   if (verdict === "REJECTED") executeRaidDismissal(state, raid, notes)
   else executeRaidAdvance(state, raid, e.ts, notes)
 }

@@ -416,12 +416,34 @@ export async function GET(req: NextRequest) {
   const ownTarget = (targetId: string) => a18 && !!mineFp && folded.acts[targetId]?.authorFp === mineFp
   // judges = workload; humanVotes = has Law 31's seal-holder entered the market? Neither
   // reveals DIRECTION — the screens stay blind; participation is what the law makes public.
+  // Amendment 21: a screen filed under the amendment is judged sealed. Its item says so, with its round and phase and how
+  // many have committed, never a side; undefined = an open screen, null = sealed with no round opened yet.
+  const sealedScreenRound = (id: string) => {
+    const targetType = folded.challenges[id] ? "CHALLENGE" : "RAID"
+    const screen = targetType === "CHALLENGE" ? folded.challenges[id] : folded.raids[id]
+    return screen?.sealedVotes ? folded.sealed?.[`${targetType}:${id}`] ?? null : undefined
+  }
+  const sealedScreenGate = (id: string): string | null => {
+    const round = sealedScreenRound(id)
+    if (round === undefined || !me) return null
+    if (me.type === "user") {
+      return round?.phase === "SEAL" ? null : "this screen's judges vote sealed (Amendment 21): a human's seal lands once their revealed sides cross, and they have not crossed yet"
+    }
+    if (round?.phase === "SEAL") return "this screen's revealed votes have crossed and wait for a human's seal (Amendment 21); no commitment lands while it waits"
+    if (round?.phase === "REVEAL") return "this screen is revealing its sealed round; judge it when the round ends (Amendment 21)"
+    if (mineFp && round?.commits[mineFp]) return "your sealed side is committed in this round; it is revealed for you when the reveal opens (Amendment 21)"
+    return null
+  }
   const screenTally = (id: string) => {
     const targetType = folded.challenges[id] ? "CHALLENGE" : "RAID"
     const market = foldedVotes(folded, targetType, id)
+    const round = sealedScreenRound(id)
     return {
       judges: market.length,
       humanVotes: market.filter(vote => folded.actors[vote.fingerprint]?.entityType === "user").length,
+      ...(round !== undefined
+        ? { sealed: { round: round?.round ?? 1, phase: round?.phase ?? "COMMIT", commitments: Object.keys(round?.commits ?? {}).length } }
+        : {}),
     }
   }
   const screenOwn = (id: string, authorFp: string) =>
@@ -446,12 +468,17 @@ export async function GET(req: NextRequest) {
       ? { gate: OWN_TARGET_GATE, youAuthoredTarget: true }
       : staleAgainst
         ? { gate: `this challenge is stale against definition ${staleAgainst}; the challenger must rebase it and the revised remedy must be judged fresh`, staleAgainst, rebase: "POST /api/contest/rebase" }
-        : screenMove("CHALLENGE")
+        : sealedScreenGate(c.id)
+          ? { gate: sealedScreenGate(c.id) }
+          : screenMove("CHALLENGE")
     // Amendment 17 Part O item 7.2: a correction names no defect (its part is the allegation; the projected column holds
     // only a placeholder) and is shown as the part, the value standing and the value proposed, with what each side means
     const correction = await correctionScreen(folded.challenges[c.id], folded)
     contested.push({
       kind: "challenge", id: c.id, ...move, ...(correction ? { correction } : { defect: c.challengeType }), mode: c.mode,
+      // a REPLACE is judged on its successor (Law 18b: "a REPLACE successor as a filing of what it carries"); every
+      // surface that offers the screen, the keeper's seal card included, must be able to show it
+      ...(c.mode === "REPLACE" ? { replacementSpec: folded.challenges[c.id].replacementSpec ?? null } : {}),
       // the prosecution's brief — judges were being asked to weigh a contest without ever
       // seeing the contester's argument (the 2026-08-05 'decision' screens taught this)
       reasoning: c.reasoning,
@@ -473,7 +500,7 @@ export async function GET(req: NextRequest) {
     if (!cl) continue
     const filed = cases.get(r.id)
     contested.push({
-      kind: "raid", id: r.id, ...(ownTarget(r.targetId) ? { gate: OWN_TARGET_GATE, youAuthoredTarget: true } : screenMove("RAID")), defect: filed?.defect ?? "",
+      kind: "raid", id: r.id, ...(ownTarget(r.targetId) ? { gate: OWN_TARGET_GATE, youAuthoredTarget: true } : sealedScreenGate(r.id) ? { gate: sealedScreenGate(r.id) } : screenMove("RAID")), defect: filed?.defect ?? "",
       // the case as its opener filed it; null when the record carries no opening filing
       reasoning: filed?.reasoning ?? null, filedMode: filed?.filedMode ?? null,
       ...(filed?.filedMode === "REPLACE" ? { note: RAID_REPLACE_NOTE } : {}),

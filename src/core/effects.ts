@@ -64,6 +64,9 @@ const targetFromKey = (key: string) => {
 
 /** Settle a vote market at its outcome and close it. Deterministic order; supply-exact. */
 export function settleMarketVotes(state: CoreState, key: string, outcome: "ACCEPTED" | "REJECTED", fPermille: bigint) {
+  // Amendment 21: a sealed screen ruled by any path closes its round, its open commitments released in full. Only a
+  // screen filed under the amendment has such a market, so for every other key this is nothing.
+  if (key.startsWith("CHALLENGE:") || key.startsWith("RAID:")) releaseSealedMarket(state, key)
   const market = state.votes[key]
   if (!market || !Object.keys(market).length) return
   const settlement = settleVotes(market, outcome, fPermille, dialBig(state.dials, "CONCURRENCE_BONUS_MILLI"))

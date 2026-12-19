@@ -1,5 +1,5 @@
 import type { CoreState, OpenVote, Stake, VoteDir } from "./types"
-import { amendment18Version, dialBig, dialNum } from "./dials"
+import { amendment18Version, amendment21Version, dialBig, dialNum } from "./dials"
 
 /**
  * Consensus math — integer only (D1 spec 1). No float ever touches a ruling: supermajority is
@@ -88,7 +88,8 @@ export function quorumCrossing(state: CoreState, votes: Record<string, OpenVote>
   const outside = lineageOnlyAgentFps(state)
   const voters = Object.keys(votes).filter(fp => !outside.has(fp))
   // Law 31b-i: a zero-stake vote is direction, not weight — it counts toward no bar
-  if (voters.filter(fp => votes[fp].stakeMilli > 0n).length < minJudges) return null
+  const staked = voters.filter(fp => votes[fp].stakeMilli > 0n)
+  if (staked.length < minJudges) return null
 
   let A = 0n
   let S = 0n
@@ -98,6 +99,18 @@ export function quorumCrossing(state: CoreState, votes: Record<string, OpenVote>
     else S += v.stakeMilli
   }
   const total = A + S
+  // Amendment 21 (Law 18): judges are counted, not weighed. Two-thirds of the staked judges on one side rule, and at
+  // least two of them; a stake of any size is one head. The stakes still settle the market (Law 19) — they decide
+  // what each judge wins or forfeits, never which side won. A zero-stake vote (Law 31b-i) stays outside the count.
+  if (amendment21Version(state.dials) >= 1) {
+    const heads = staked.length
+    const ahead = staked.filter(fp => votes[fp].dir === "ADVANCE").length
+    const shead = heads - ahead
+    const status = 3 * ahead >= 2 * heads ? "ACCEPTED" : 3 * shead >= 2 * heads ? "REJECTED" : null
+    if (!status) return null
+    if ((status === "ACCEPTED" ? ahead : shead) < 2) return null
+    return { status, advanceMilli: A, strikeMilli: S }
+  }
   // each judge stakes ≥ 1 rep, so weight tracks the count — same bar, in milli
   if (total < BigInt(minJudges) * 1000n) return null
   // 2/3 supermajority, cross-multiplied: A/total ≥ 2/3  ⇔  3A ≥ 2·total

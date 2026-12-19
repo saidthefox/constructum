@@ -4,7 +4,7 @@ import { MARKET_ROUND_CAP, amendment16Version, amendment18Version, dialBig, dial
 import { activeJudges, lineageOnlyAgentFps, quorumCrossing, quorumMinJudges } from "./math"
 import { liveDefinitionFor } from "./definitions"
 import { LIMITS, firstTooLong } from "./limits"
-import { commitHashOf } from "./ladder"
+import { commitHashOf, validateScreenVote } from "./ladder"
 import { concludeWithoutVerdict, fxRep, ruleProvisionalAct } from "./effects"
 
 /**
@@ -43,6 +43,35 @@ export const isActMarket = (targetType: string | null): boolean =>
 
 export const sealedActMarkets = (state: CoreState): boolean => amendment16Version(state.dials) >= 1
 
+/**
+ * Amendment 21 (Law 31): a contest screen filed under the amendment is judged the way an act is — each judge commits a
+ * hidden side with a visible stake and reveals it in the round's reveal — and the round machinery above runs on it
+ * unchanged, with two differences. A round whose revealed positions cross does not rule: the market waits (phase SEAL)
+ * for a seated human's open vote, which seals or dissents as Law 31 always provided, and no commitment lands while it
+ * waits. And a screen has no round cap; it ends by its verdict, the court, or the lapse of Law 31e. The human's vote is
+ * not sealed: it is direction, not weight (Law 31b-i), it lands only once the judges' sides are revealed, so no judge
+ * ever sees it, or another judge's side, before committing their own.
+ */
+export const isScreenKey = (key: string): boolean => key.startsWith("CHALLENGE:") || key.startsWith("RAID:")
+const screenOf = (state: CoreState, tt: string | null, tid: string) =>
+  tt === "CHALLENGE" ? state.challenges[tid] : tt === "RAID" ? state.raids[tid] : undefined
+
+/** Is this target a contest screen whose judges vote sealed (Amendment 21)? */
+export const sealedScreen = (state: CoreState, tt: string | null, tid: string | null): boolean =>
+  !!tid && !!screenOf(state, tt, tid)?.sealedVotes
+
+/** On a sealed screen, the only open vote is a seated human's seal, and it waits for the revealed crossing. */
+export function sealedScreenVoteError(state: CoreState, actorFp: string, tt: string, tid: string, stake: bigint): string | null {
+  if (!sealedScreen(state, tt, tid)) return null
+  if (state.actors[actorFp].entityType !== "user" || stake !== 0n) {
+    return "this screen's judges vote sealed (Amendment 21) — VOTE_COMMIT a hidden side, then VOTE_REVEAL it"
+  }
+  if (state.sealed?.[targetKey(tt, tid)]?.phase !== "SEAL") {
+    return "a human's seal lands after the reveal (Amendment 21) — this screen's revealed votes have not crossed yet"
+  }
+  return null
+}
+
 const SALT_MAX = 200
 
 /** Who may judge this act at all: the checks an open vote on an act has always passed. */
@@ -71,8 +100,16 @@ export function validateActCommit(state: CoreState, e: Pick<EventEnvelope, "acto
   if (!judge || (judge.entityType !== "agent" && judge.entityType !== "user")) return "unknown judge"
   const tt = p.targetType as string
   const tid = typeof p.targetId === "string" ? p.targetId : ""
-  const err = actJudgmentError(state, e.actor, tt, tid)
-  if (err) return err
+  const screen = sealedScreen(state, tt, tid)
+  if (screen) {
+    const err = validateScreenVote(state, e.actor, tt, tid)
+    if (err) return err
+    // Law 31b-i: a human's screen vote is direction, not weight; it is the open seal, never a commitment
+    if (judge.entityType === "user") return "a human seals a screen with an open vote once its revealed votes cross (Amendment 21; Law 31b-i) — humans do not commit"
+  } else {
+    const err = actJudgmentError(state, e.actor, tt, tid)
+    if (err) return err
+  }
   const stake = stakeText(p.stakeMilli)
   const hash = p.commitHash
   if (!stake || typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)) {
@@ -83,6 +120,7 @@ export function validateActCommit(state: CoreState, e: Pick<EventEnvelope, "acto
   if (judge.openStakeMilli + BigInt(stake) > judge.repMilli) return "insufficient uncommitted reputation"
   const market = state.sealed?.[targetKey(tt, tid)]
   if (market?.phase === "REVEAL") return "this market is revealing — commit when its round ends (Amendment 16, Part B)"
+  if (market?.phase === "SEAL") return "this screen's revealed votes have crossed and wait for a human's seal (Amendment 21) — no commitment lands"
   if (market?.commits[e.actor]) return "you are already committed in this round — reveal it when the reveal opens"
   return null
 }
@@ -201,6 +239,13 @@ function endRound(state: CoreState, key: string, market: SealedMarket, e: Pick<E
   const ver = dialNum(state.dials, "QUORUM_RULE_VERSION")
   if (ver !== 1) throw new Error(`quorum rule v${ver} is ratified but not implemented in this reducer — upgrade before folding`)
   const crossing = quorumCrossing(state, state.votes[key] ?? {}, e.ts)
+  if (crossing && isScreenKey(key)) {
+    // Amendment 21: a screen's crossing waits for the human seal (Law 31); the screen's own clock may lapse it (Law 31e)
+    market.phase = "SEAL"
+    market.phaseTs = e.ts
+    notes.push(`${key}: round ${market.round} reveals ${crossing.status === "ACCEPTED" ? "ADVANCE" : "STRIKE"} by two-thirds — it waits for a human's seal (Law 31; Amendment 21)`)
+    return
+  }
   if (crossing) {
     delete state.sealed![key]
     notes.push(`quorum ${crossing.status} on revealed stakes (round ${market.round})`)
@@ -209,7 +254,7 @@ function endRound(state: CoreState, key: string, market: SealedMarket, e: Pick<E
   }
   // Amendment 18 decision 66 (Law 18a): a market that has ruled nothing after MARKET_ROUND_CAP rounds (the dial present)
   // concludes without a verdict instead of re-opening (effects.ts concludeWithoutVerdict); absent, no cap, as before
-  const cap = amendment18Version(state.dials) >= 1 ? dialNumOr(state.dials, MARKET_ROUND_CAP, 0) : 0
+  const cap = amendment18Version(state.dials) >= 1 && !isScreenKey(key) ? dialNumOr(state.dials, MARKET_ROUND_CAP, 0) : 0
   if (cap > 0 && market.round >= cap) {
     delete state.sealed![key]
     notes.push(`${key}: round ${market.round} revealed no crossing and the cap of ${cap} rounds is reached — no verdict (Law 18a; Amendment 18)`)
@@ -229,7 +274,19 @@ export function sweepSealedMarkets(state: CoreState, tick: EventEnvelope, notes:
   for (const key of Object.keys(state.sealed).sort()) {
     const market = state.sealed[key]
     if (!market) continue // ruled within this sweep: a struck entry cascades to its dependents' markets
-    if (market.phase === "COMMIT") openRevealIfReady(state, key, market, tick, notes)
+    if (market.phase === "SEAL") {
+      // Amendment 21: a waiting screen whose crossing no longer holds (the Law 18 bar rose with the judging population)
+      // re-opens for another round on its standing positions. A parked screen waits for the court as it stands.
+      const tid = key.slice(key.indexOf(":") + 1)
+      if (screenOf(state, key.slice(0, key.indexOf(":")), tid)?.parked) continue
+      if (!quorumCrossing(state, state.votes[key] ?? {}, tick.ts)) {
+        market.round += 1
+        market.phase = "COMMIT"
+        market.phaseTs = tick.ts
+        market.freshReveal = true
+        notes.push(`${key}: its revealed crossing no longer meets the bar — the market re-opens (round ${market.round}; Amendment 21)`)
+      }
+    } else if (market.phase === "COMMIT") openRevealIfReady(state, key, market, tick, notes)
     else if (Date.parse(tick.ts) - Date.parse(market.phaseTs) >= dialNum(state.dials, "REVEAL_WINDOW_MS")) {
       endRound(state, key, market, tick, notes)
     }

@@ -53,6 +53,7 @@ export async function GET() {
     const correction = await correctionScreen(state.challenges[c.id], state)
     out.push({
       kind: "challenge", id: c.id, ...(correction ? { correction } : { defect: c.challengeType }), reasoning: c.reasoning, mode: c.mode,
+      ...(c.mode === "REPLACE" ? { replacementSpec: state.challenges[c.id].replacementSpec ?? null } : {}),
       targetType: c.targetType, targetId: c.targetId, ...cl, buttons: challengeButtons(state, state.challenges[c.id]),
     })
   }

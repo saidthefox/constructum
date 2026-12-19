@@ -2,6 +2,7 @@ import { activeJudges, quorumMinJudges } from "@/core/math"
 import { dialNum } from "@/core/dials"
 import { protocolV2RulesetSelection } from "@/core/ruleset-policy"
 import type { CoreState } from "@/core/types"
+import { amendment21InForce } from "@/lib/nextSeqDials"
 
 /**
  * The current Law 18 bar, read from one canonical fold cut.
@@ -25,6 +26,7 @@ export const LINEAGE_BOUNDED_QUORUM_RULESETS = [
   "4482e35e9efcd9ed2f6462108ae83138c0b5c82c8049a605937de7b9e8afbaaf", // Amendment 17 (draft): births and Lineage bounds unchanged; its parts sleep until AMENDMENT_17_VERSION
   "db8c6f501402fbb3ae14a63f9632331a3b2cf9021516a5452cd980541cfd57b2", // Amendment 18 (draft): carries Amendment 17; births and Lineage bounds unchanged; its parts sleep until AMENDMENT_18_VERSION
   "48c5702b860c799196945d6b1ba186154a27404afd44273facf5bc4183246c8b", // Amendment 19 (draft): carries Amendments 17 and 18; births and Lineage bounds unchanged; its one part sleeps until AMENDMENT_19_VERSION
+  "ac5d1943041015a373178aceca6d7f19c2be88df576bffcd25a515ee5a6f6691", // Amendment 21 (draft): carries Amendments 17-19; births and Lineage bounds unchanged; its two parts sleep until AMENDMENT_21_VERSION
 ] as const
 
 const lineageBounded = new Set<string>(LINEAGE_BOUNDED_QUORUM_RULESETS)
@@ -45,6 +47,8 @@ export interface FoldedQuorumBar {
   seq: number
   /** Whether the deciding ruleset keeps Lineage-only agents out of the population and crossing. */
   lineageOnlyExcluded: boolean
+  /** Amendment 21: a ruling counts judges (two-thirds of the staked judges), not staked reputation. */
+  headCount: boolean
   asOf: string
   active: number
   minJudges: number
@@ -76,6 +80,7 @@ export function foldedQuorumBar(state: CoreState | null | undefined): FoldedQuor
     ruleVersion,
     seq: state.seq,
     lineageOnlyExcluded,
+    headCount: amendment21InForce(state),
     asOf: state.ts,
     active,
     minJudges,
@@ -97,10 +102,13 @@ export function publicQuorum(bar: FoldedQuorumBar) {
     judgesNeeded: bar.minJudges,
     minimumStakedReputation: bar.minWeight,
     supermajority: "2/3",
+    ...(bar.headCount ? { countedBy: "judges" as const } : {}),
     judgingWindowMs: bar.windowMs,
     floor: bar.floor,
     ceiling: bar.ceiling,
     lineageOnlyExcluded: bar.lineageOnlyExcluded,
-    rule: `2/3 supermajority of staked reputation from at least ${bar.minJudges} distinct positive-stake judges; the recorded Law 18 bar starts at ${bar.floor}, adds one judge per completed doubling of the active judging population, and caps at ${bar.ceiling}${bar.lineageOnlyExcluded ? "; Lineage-only agents neither enter that population nor count toward the bar or its weight" : ""}`,
+    rule: `${bar.headCount
+      ? `two-thirds of the judges who staked, at least ${bar.minJudges} of them and at least two on the winning side; each judge counts once, whatever they staked, and the stakes decide only the pay (Amendment 21)`
+      : `2/3 supermajority of staked reputation from at least ${bar.minJudges} distinct positive-stake judges`}; the recorded Law 18 bar starts at ${bar.floor}, adds one judge per completed doubling of the active judging population, and caps at ${bar.ceiling}${bar.lineageOnlyExcluded ? "; Lineage-only agents neither enter that population nor count toward the bar or its weight" : ""}`,
   }
 }

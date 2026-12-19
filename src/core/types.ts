@@ -325,7 +325,9 @@ export interface Attestation {
 
 /** Amendment 16 Part B — a sealed act market's open round (see core/sealed.ts). */
 export interface SealedMarket {
-  phase: "COMMIT" | "REVEAL"
+  // SEAL (Amendment 21, contest screens only): the revealed positions cross, and the screen waits for a seated
+  // human's seal or dissent (Law 31); no commitment lands while it waits.
+  phase: "COMMIT" | "REVEAL" | "SEAL"
   phaseTs: string // while COMMIT: when this round opened (the fact that ended the last); while REVEAL: when the reveal opened
   round: number
   commits: Record<string, { hash: string; stakeMilli: bigint; ts: string }> // judge fp → this round's sealed commitment
@@ -416,6 +418,9 @@ export interface Challenge {
   humanResets?: number // Law 31 dissent resets executed on this screen
   parked?: boolean // Law 31b-ii — a second dissent sends the screen to the court; the market stands
   v2?: ScreenV2
+  // Amendment 21 (Law 31) — filed under the amendment: the judges' votes on this screen are sealed (VOTE_COMMIT, then
+  // VOTE_REVEAL, as on an act), and a human's seal lands only once the revealed market crosses. Absent: open votes.
+  sealedVotes?: true
 }
 
 export type RaidStatus = "SCREEN" | "COALITION" | "COURT" | "STRUCK" | "UPHELD" | "DISMISSED" | "EXPIRED" | "VOID" // VOID: Part P rider 1
@@ -434,6 +439,7 @@ export interface Raid {
   openedTs?: string // Law 31e clock while SCREEN (payoff.v2)
   parkedTs?: string // Law 31e clock once parked (payoff.v2)
   v2?: ScreenV2
+  sealedVotes?: true // Amendment 21 (Law 31), read at the raid's opening: as on a Challenge
   // Amendment 18 decision 64 (Law 24) — opened under the amendment: a raid that fails (dismissed at the screen, or the
   // act upheld by the court) returns the raiders' coins and leaves every attestation open, so the act stays attested
   // for Law 31's routing. Absent: the attesters win the raid pool and every stake on the act settles, as before.
