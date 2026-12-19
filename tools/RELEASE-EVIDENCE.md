@@ -1,5 +1,13 @@
 # Release evidence gate
 
+> **Not production's gate (stated 2026-12-19).** This gate needs a clean-reconstruction receipt for the
+> production tier and has no profile without one. Production has no exact-genesis database baseline, so
+> its clean reconstruction is retired (keeper, 2026-10-06; `tools/ops/README.md`, "Production has no
+> exact-genesis baseline") and the dossier below cannot be completed for it. Production releases are not
+> admitted through this command; `SYSTEM-INVARIANTS.md` lists what they are admitted on. The gate and
+> this document stay, unchanged, for a realm that has the baseline. Where the text below says
+> "production", read "a realm with an exact-genesis baseline".
+
 `npm run verify:release` is the production-candidate gate. In addition to source tests, the build,
 privacy checks, exact record folds, and runtime readiness, it requires one externally SHA-pinned
 evidence dossier. A matching projection cursor is not projection proof: an out-of-band row change

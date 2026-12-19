@@ -520,6 +520,11 @@ Installing these files is not activation. Before changing any production timer o
    A later rebuild of disposable staging from the exact candidate should run its
    distinct three-component backup, data and full-key restores, clean reconstruction, live shadow
    diff, and complete newcomer/gameplay/judgment/Forge/privacy/public-surface rehearsal.
+   **For this production realm, "production reconstruction" cannot be supplied:** it is retired (see
+   "Production has no exact-genesis baseline" above), so the evidence gate that demands it
+   (`npm run verify:release`, `tools/RELEASE-EVIDENCE.md`) is not this realm's gate. The other
+   proofs in this step stand, and `SYSTEM-INVARIANTS.md` lists what a production release is
+   admitted on.
 
 The 2026-09-14 read-only review found these gates red; the 2026-09-16 rollout closed them, and
 the private archive's release ledger records how. Treat any regression in their receipts as a live rollout defect

@@ -19,7 +19,35 @@ archive, and MCP dependencies `available`; local inference may be `available` or
 For a staging-only rehearsal, use `npm run verify:runtime -- --tier staging`. The tier selector is
 `production`, `staging`, or `both`; omitting it means production. `both` is an explicit strict dual-realm check.
 
-Run `npm run verify:release` from a **clean commit** before assembling a production candidate. In
+`npm run verify:release` is the candidate gate for a realm that has an exact-genesis database baseline.
+**Production has none, so this is not production's gate.** Its dossier requires a clean-reconstruction
+receipt, production's clean reconstruction is retired (keeper, 2026-10-06; `tools/ops/README.md` says why),
+and the command has no production profile without it. It cannot pass for production as written, and a
+production release is not admitted through it.
+
+**Enforced by the installer.** `install-release.sh` refuses to select anything without:
+
+- a sealed release whose full manifest it rechecks (`prepare-release.sh` seals only a clean commit);
+- a validated production-scope stack manifest, which binds the commits, the images, the lawbook and
+  verifier distributions, the rulesets and the production verifier evidence, with that lawbook and that
+  verifier already installed at their exact digests and every retained ruleset it names present;
+- production ruleset evidence that validates against that manifest.
+
+**The keeper's release practice, not enforced by this repository.** The release recipe also runs:
+
+- before the build, the source checks green on the exact commit: the retained rulesets, the complete tests,
+  the type check, static analysis and the operational contracts (the parts of `npm run verify`);
+- after an install that changes the application, under the new release: a backup, the restore drills, a
+  clean shadow diff and a green watchdog, each with its receipt under `/var/backups/systema/status`.
+
+So production has no single machine-checked gate before an install. A production profile of this gate, one
+that names the retired reconstruction and still demands the shadow parity, the migration inventory and the
+restore proof, would be that gate; it is not built.
+
+The ground clean reconstruction would cover is held by the public verifier's nightly replay from genesis,
+the daily shadow diff and the nightly data drill's parity replay; the watchdog names the check RETIRED.
+
+For a realm that has the baseline, run the gate from a **clean commit** before assembling a candidate. In
 addition to the optimized build, production privacy gate, and complete production fold inside the
 dependency-locked verifier image, it requires the exact stack manifest and a separately SHA-pinned
 stable-observed-interval dossier: clean reconstruction and exhaustive shadow parity, the exact migration
