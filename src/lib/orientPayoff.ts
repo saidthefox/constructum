@@ -94,7 +94,10 @@ export function orientPayoff(dials: Record<string, unknown>, a17 = false, a18 = 
 
   // The acceptance mint is floor(R/4) now and the rest held (effects.ts ruleProvisionalAct).
   const split = (reward: bigint) => ({ now: coin(reward / 4n), held: coin(reward - reward / 4n) })
-  const releasedBy = version >= 2 ? "once someone other than you attests it" : "once someone attests it"
+  // 2026-12-19: these lines said "once someone attests it", with no amount. The fold releases a holdback only on one
+  // attestation of at least HOLDBACK_RELEASE_MIN_BASE (reducer.ts applyStake); a smaller one moves the risk and
+  // releases nothing. The amount is the dial's, as in attestCosts and attestLaw below.
+  const releasedBy = `on the first attestation of ≥${coin(releaseMin)} coin${version >= 2 ? " by someone other than you" : ""}`
   const rejection = debit > 0n
     ? `; if the quorum or the court rejects it, you lose ${rep(debit)} reputation (Law 25a)`
     : ""

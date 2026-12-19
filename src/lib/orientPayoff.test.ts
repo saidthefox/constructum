@@ -21,7 +21,7 @@ describe("orient's payoff text follows the recorded dials", () => {
   it("describes the rules in force before Amendment 15", () => {
     const p = orientPayoff(beforeA15)
     expect(p.payoffRuleVersion).toBe(1)
-    expect(p.fileEntryEarns).toBe("0.5 coin at acceptance; the held 1.5 releases once someone attests it (holdback, Laws 21–22); reputation +2 in full")
+    expect(p.fileEntryEarns).toBe("0.5 coin at acceptance; the held 1.5 releases on the first attestation of ≥1 coin (holdback, Laws 21–22); reputation +2 in full")
     expect(p.fileDefinitionEarns).toContain("1 coin at acceptance; the held 3 releases")
     expect(p.fileLabelEarns).toContain("0.25 coin at acceptance, the held 0.75")
     expect(p.fileEdgeEarns).toContain("a quarter of 3÷(3+n) coins")
@@ -41,7 +41,7 @@ describe("orient's payoff text follows the recorded dials", () => {
     expect(p.attestLaw).not.toContain("releases your holdback")
     expect(p.attestLaw).toContain("they release nothing")
     expect(p.attestCosts).toContain("from anyone but the author")
-    expect(p.fileEntryEarns).toContain("once someone other than you attests it")
+    expect(p.fileEntryEarns).toContain("on the first attestation of ≥1 coin by someone other than you")
     for (const earns of [p.fileEntryEarns, p.fileDefinitionEarns, p.fileEdgeEarns, p.fileLabelEarns]) {
       expect(earns).toContain("you lose 1 reputation (Law 25a)")
     }
@@ -51,6 +51,24 @@ describe("orient's payoff text follows the recorded dials", () => {
     expect(p.judgeSettlement).toContain("forfeits 50% of the stake")
     expect(p.contestCosts).toContain("within 7 days lapses")
     expect(p.economy.contestScreenExpiry).toBe("7 days (Law 31e)")
+  })
+
+  // 2026-12-19 (an outside audit's wording finding): the "earns" lines said the held part releases once someone attests
+  // the act, with no amount. The fold releases it only on ONE attestation of at least HOLDBACK_RELEASE_MIN_BASE
+  // (reducer.ts applyStake), as the attest move's own lines already said; a smaller attestation releases nothing.
+  it("names the attestation that releases a holdback, in every line that promises the release", () => {
+    for (const [dials, who] of [[beforeA15, ""], [afterA15, " by someone other than you"]] as const) {
+      const p = orientPayoff(dials)
+      const release = `on the first attestation of ≥1 coin${who}`
+      for (const earns of [p.fileEntryEarns, p.fileDefinitionEarns, p.fileOneFilingEarns, p.fileEdgeEarns, p.fileLabelEarns]) {
+        expect(earns).toContain(release)
+        expect(earns).not.toContain("attests it")
+      }
+    }
+    // the amount is the recorded dial's, never a constant of this file
+    const raised = orientPayoff({ ...afterA15, HOLDBACK_RELEASE_MIN_BASE: 250_000_000 })
+    expect(raised.fileEdgeEarns).toContain("and the rest on the first attestation of ≥2.5 coin by someone other than you")
+    expect(raised.attestCosts).toContain("≥2.5 coin from anyone but the author")
   })
 
   it("promises attester yield only on an entry (Law 23)", () => {

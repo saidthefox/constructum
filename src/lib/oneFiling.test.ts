@@ -88,7 +88,7 @@ describe("the one filing outside the core: readers count it once", () => {
     const dials = { ...GENESIS_DIALS, PAYOFF_RULE_VERSION: 2, REJECTION_DEBIT_MILLI: 1000 }
     expect(orientPayoff(dials).fileOneFilingEarns).toBe(
       "accepted, the filing becomes two records, each paid on its own (Laws 14, 16): the entry 0.5 coin at acceptance and 1.5 held, " +
-      "its definition 1 coin at acceptance and 3 held; each record's held part releases once someone other than you attests it — an attestation of one releases nothing of the other (Laws 21–22); " +
+      "its definition 1 coin at acceptance and 3 held; each record's held part releases on the first attestation of ≥1 coin by someone other than you — an attestation of one releases nothing of the other (Laws 21–22); " +
       "reputation +2 and +2 in full; if the quorum or the court rejects the filing, you lose 1 reputation, once (Law 25a)",
     )
   })

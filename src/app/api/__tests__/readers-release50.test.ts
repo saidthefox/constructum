@@ -16,6 +16,10 @@ import type { CoreState } from "@/core/types"
  * fixes, nothing a correction touches): a REPLACE screen on /api/pending and /api/contested serves its proposed
  * successor (`replacementSpec`); /api/schema says /api/log is a summarized feed and names the record itself; /api/orient
  * names the votes-review feed as your own key's or MCP `reconsider`. Any other difference is still a defect.
+ *
+ * Re-recorded 2026-12-19 with one more deliberate difference: /api/orient's four filing "earns" lines name the
+ * attestation that releases a holdback, ≥1 coin from the recorded dial (lib/orientPayoff.ts `releasedBy`), where they
+ * said only that someone attests the act. Those four lines are the whole change to the snapshot.
  */
 
 const h = vi.hoisted(() => ({ state: null as unknown, events: [] as unknown[], tables: {} as Record<string, unknown[]>, log: [] as string[] }))
