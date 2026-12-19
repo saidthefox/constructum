@@ -1,9 +1,16 @@
 import { stateHashOf, sha256 } from "../core/canonical"
-import type { ActState, AnyEventEnvelope, CoreState } from "../core/types"
+import { commitHashOf } from "../core/ladder"
+import { targetKey, type ActState, type AnyEventEnvelope, type CoreState } from "../core/types"
 import { computeContentHash } from "../lib/contentHash"
 import { oneFilingDefinition } from "../lib/oneFiling"
 
-export const RESEARCH_SNAPSHOT_SCHEMA = "systema.research-snapshot.v1" as const
+/**
+ * The second schema (2026-12-19). The first read a judgment only from VOTE_CAST, so it saw no judgment made since
+ * acts began to be judged sealed (Amendment 16, Part B: VOTE_COMMIT, then VOTE_REVEAL), counted votes on contest
+ * screens among a cohort's vote events, and could not re-derive the hash of a filing that declares a sense and a
+ * distinction. Exports frozen under the first schema stay as they are; research/schema-v1.json describes them.
+ */
+export const RESEARCH_SNAPSHOT_SCHEMA = "systema.research-snapshot.v2" as const
 
 type JsonRecord = Record<string, unknown>
 type ContentProof = "MATCHES_CONTENT_HASH" | "CONTENT_HASH_MISMATCH" | "DERIVED_BY_LAW" | "UNAVAILABLE_AT_SNAPSHOT_GENESIS"
@@ -30,6 +37,31 @@ export interface ResearchCohort {
   modelFamily: string | null
   modelVersion: string | null
   lineage: { id: string; slug: string; provider: string; assurance: "KEEPER_CHARTERED" } | null
+}
+
+/** One revealed side, as its event recorded it: an open vote (VOTE_CAST) or the reveal of a sealed commitment
+ *  (VOTE_REVEAL). A commitment whose side was never revealed is not a vote and has no row. */
+export interface ResearchVote {
+  /** The event that made the side public. The reasoning stays in the record; join on this. */
+  seq: number
+  ts: string
+  judgeFp: string
+  /** The model named by the judge's own event: the open vote's stamp, or the sealed commitment's (a reveal carries none). */
+  judge: ResearchCohort
+  /** ACT: a judgment on a filed act. SCREEN: a vote on a contest's screen (a challenge or a raid). Never summed together. */
+  market: "ACT" | "SCREEN"
+  targetType: string
+  targetId: string
+  form: "OPEN" | "SEALED"
+  /** The VOTE_COMMIT this reveal opens; null for an open vote, and for a reveal whose commitment precedes this record. */
+  commitSeq: number | null
+  direction: "ADVANCE" | "STRIKE"
+  /** Reputation staked, in thousandths. "0" is direction without weight: a human's vote on a screen (Law 31b). */
+  stakeMilli: string
+  /** How many earlier sides this judge revealed on this target. */
+  revision: number
+  /** Whether this is the judge's last revealed side on this target at the exported head. */
+  latest: boolean
 }
 
 export interface ResearchJudgment {
@@ -73,7 +105,10 @@ export interface ResearchSnapshot {
   semantics: {
     recordIsAuthority: true
     statusesAreAtHead: true
-    votesAreLatestPerActorAndTarget: true
+    judgmentsAreLatestRevealedSidePerJudgeAndAct: true
+    votesListEveryRevealedSideOpenOrSealed: true
+    unrevealedCommitmentsAreNotVotes: true
+    screenVotesAreKeptApartFromActJudgments: true
     terminalAgreementIsNotTruth: true
     missingGenesisContentIsNeverBackfilledFromProjection: true
   }
@@ -83,8 +118,14 @@ export interface ResearchSnapshot {
     actsByStatus: { key: string; count: number }[]
     contests: number
     contentByProof: { key: string; count: number }[]
+    votes: number
+    votesByMarket: { key: string; count: number }[]
+    votesByForm: { key: string; count: number }[]
+    /** Sealed commitments in this record: revealed, still held in an open round at the head, or never revealed. */
+    commitments: { sealed: number; revealed: number; awaitingReveal: number; neverRevealed: number }
   }
   acts: ResearchAct[]
+  votes: ResearchVote[]
   contests: ResearchContest[]
   cohorts: ResearchCohortPerformance[]
   limitations: string[]
@@ -95,7 +136,13 @@ export interface ResearchCohortPerformance {
   filings: number
   filingsByStatus: { key: string; count: number }[]
   contests: number
-  voteEvents: number
+  /** Every side revealed on an act, revisions included. */
+  actJudgmentEvents: number
+  /** Every side revealed on a contest screen. */
+  screenVoteEvents: number
+  sealedCommitments: number
+  /** Commitments with no reveal at the head: still held in an open round, or never revealed. */
+  unrevealedCommitments: number
   latestActJudgments: number
   terminalAgreements: number
   terminalDisagreements: number
@@ -161,9 +208,15 @@ function filedContent(payload: JsonRecord, act: ActState): { content: JsonRecord
     const scope = text(payload.scope)
     if (!name || !scope) return null
     const referent = text(payload.referent)
-    const content = { name, scope, referent: referent ?? "THING", sense: text(payload.sense) }
-    const hashMaterial = { canonicalName: name, scopeJustification: scope, ...(referent && referent !== "THING" ? { referent } : {}) }
-    return { content, hashMaterials: [hashMaterial] }
+    const sense = text(payload.sense)
+    const distinction = text(payload.distinction)
+    const content = { name, scope, referent: referent ?? "THING", sense, distinction }
+    const bare = { canonicalName: name, scopeJustification: scope, ...(referent && referent !== "THING" ? { referent } : {}) }
+    // An entry that enters by an open collision (Law 39) is hashed by the filing route with the sense and the
+    // distinction it declares. The five earliest such filings in the production record (seq 2,435 to 6,105) carried
+    // a sense their hash did not cover; both recipes are deterministic and observed in the signed record.
+    const declared = { ...bare, ...(sense ? { collisionSense: sense } : {}), ...(distinction ? { collisionDistinction: distinction } : {}) }
+    return { content, hashMaterials: sense || distinction ? [declared, bare] : [bare] }
   }
   if (act.kind === "DEFINITION") {
     const entryId = text(payload.entryId)
@@ -197,8 +250,9 @@ function filedContent(payload: JsonRecord, act: ActState): { content: JsonRecord
     if (!entryId || !labelText) return null
     const lang = text(payload.lang) ?? "en"
     const sense = text(payload.sense)
-    const value = { entryId, text: labelText, lang, sense }
-    return { content: value, hashMaterials: [{ entryId, text: labelText, lang, ...(sense ? { sense } : {}) }] }
+    const distinction = text(payload.distinction)
+    const value = { entryId, text: labelText, lang, sense, distinction }
+    return { content: value, hashMaterials: [{ entryId, text: labelText, lang, ...(sense ? { sense } : {}), ...(distinction ? { distinction } : {}) }] }
   }
   return null
 }
@@ -223,6 +277,7 @@ function derivedContent(act: ActState, challenges: CoreState["challenges"]): Jso
   if (!challenge || !spec) return act.id.startsWith("succalias:") ? currentBinding(act) : null
   if (act.kind === "ENTRY") return {
     name: text(spec.canonicalName), scope: text(spec.scopeJustification), referent: text(spec.referent) ?? "THING", sense: text(spec.sense),
+    distinction: text(spec.distinction),
   }
   if (act.kind === "DEFINITION") return { entryId: act.entryId ?? null, version: act.version ?? null, body: text(spec.body) ?? text(spec.definitionBody) }
   if (act.kind === "EDGE") return {
@@ -233,6 +288,18 @@ function derivedContent(act: ActState, challenges: CoreState["challenges"]): Jso
 
 function voteKey(actor: string, targetType: string, targetId: string): string {
   return `${actor}\0${targetType}\0${targetId}`
+}
+
+/** Is this unrevealed commitment still held in an open round at the head (its side may yet be revealed)? */
+function stillHeld(state: CoreState, commit: AnyEventEnvelope): boolean {
+  const targetType = text(commit.payload.targetType)!
+  const targetId = text(commit.payload.targetId)!
+  const hash = text(commit.payload.commitHash)
+  if (state.sealed?.[targetKey(targetType, targetId)]?.commits[commit.actor]?.hash === hash) return true
+  // a drawn jury's sealed screen (screen.v2) keeps its commitments on the contest itself
+  const screen = targetType === "CHALLENGE" ? state.challenges[targetId] : targetType === "RAID" ? state.raids[targetId] : undefined
+  const open = targetType === "CHALLENGE" ? screen?.status === "PENDING" : screen?.status === "SCREEN"
+  return open === true && screen?.v2?.commits?.[commit.actor] === hash
 }
 
 function cohortKey(cohort: ResearchCohort): string {
@@ -251,7 +318,11 @@ export function buildResearchSnapshot(
   const filed = new Map<string, AnyEventEnvelope>()
   const contestEvents = new Map<string, AnyEventEnvelope>()
   const rebaseEvents = new Map<string, AnyEventEnvelope>()
-  const latestVotes = new Map<string, AnyEventEnvelope>()
+  // Every revealed side, in record order; `stamp` is the payload that names the judge's model for it.
+  const revealed: { event: AnyEventEnvelope; stamp: JsonRecord; commit: AnyEventEnvelope | null; form: ResearchVote["form"] }[] = []
+  const heldCommits = new Map<string, AnyEventEnvelope>() // judge + target → the commitment not yet revealed
+  const commitments: AnyEventEnvelope[] = []
+  const unrevealed: AnyEventEnvelope[] = []
   for (const event of events) {
     if (event.kind === "ACT_FILED" && text(event.payload.actId)) {
       filed.set(text(event.payload.actId)!, event)
@@ -279,21 +350,64 @@ export function buildResearchSnapshot(
       }
     }
     if (event.kind === "CONTEST_REBASED" && text(event.payload.challengeId)) rebaseEvents.set(text(event.payload.challengeId)!, event)
-    if (event.kind === "VOTE_CAST") {
+    if (event.kind === "VOTE_CAST" || event.kind === "VOTE_COMMIT" || event.kind === "VOTE_REVEAL") {
       const targetType = text(event.payload.targetType)
       const targetId = text(event.payload.targetId)
-      if (targetType && targetId) latestVotes.set(voteKey(event.actor, targetType, targetId), event)
+      if (!targetType || !targetId) continue
+      const key = voteKey(event.actor, targetType, targetId)
+      if (event.kind === "VOTE_CAST") revealed.push({ event, stamp: event.payload, commit: null, form: "OPEN" })
+      if (event.kind === "VOTE_COMMIT") {
+        // a judge commits again on a target only after the fold dropped the earlier commitment unrevealed
+        const dropped = heldCommits.get(key)
+        if (dropped) unrevealed.push(dropped)
+        heldCommits.set(key, event)
+        commitments.push(event)
+      }
+      if (event.kind === "VOTE_REVEAL") {
+        // A reveal names its side and carries no provenance; the commitment it opens named the judge's model.
+        const commit = heldCommits.get(key) ?? null
+        heldCommits.delete(key)
+        const vote = text(event.payload.vote)
+        const stake = text(event.payload.stakeMilli)
+        const salt = text(event.payload.salt)
+        if (commit && (!vote || !stake || !salt || commitHashOf(vote, stake, salt) !== text(commit.payload.commitHash))) {
+          throw new Error(`VOTE_REVEAL ${event.seq} does not open the commitment at ${commit.seq}: the export would join it to the wrong judge's model`)
+        }
+        revealed.push({ event, stamp: commit?.payload ?? {}, commit, form: "SEALED" })
+      }
     }
   }
+  unrevealed.push(...heldCommits.values())
 
   const families = registryFamilies(events)
   const lineages = lineageActors(state)
   const cohortOf = (fp: string, payload?: JsonRecord) => provenanceCohort(state, fp, payload, families, lineages)
-  const votesByAct = new Map<string, AnyEventEnvelope[]>()
-  for (const event of latestVotes.values()) {
+  const sidesSoFar = new Map<string, number>()
+  const lastSide = new Map<string, ResearchVote>()
+  const votes: ResearchVote[] = []
+  for (const { event, stamp, commit, form } of revealed) {
+    const direction = text(event.payload.vote)
+    if (direction !== "ADVANCE" && direction !== "STRIKE") continue
+    const targetType = text(event.payload.targetType)!
     const targetId = text(event.payload.targetId)!
-    if (!state.acts[targetId]) continue
-    ;(votesByAct.get(targetId) ?? (() => { const list: AnyEventEnvelope[] = []; votesByAct.set(targetId, list); return list })()).push(event)
+    const key = voteKey(event.actor, targetType, targetId)
+    const revision = sidesSoFar.get(key) ?? 0
+    sidesSoFar.set(key, revision + 1)
+    const earlier = lastSide.get(key)
+    if (earlier) earlier.latest = false
+    const vote: ResearchVote = {
+      seq: event.seq, ts: event.ts, judgeFp: event.actor, judge: cohortOf(event.actor, stamp),
+      market: targetType === "CHALLENGE" || targetType === "RAID" ? "SCREEN" : "ACT", targetType, targetId, form,
+      commitSeq: commit?.seq ?? null, direction, stakeMilli: text(event.payload.stakeMilli) ?? "0", revision, latest: true,
+    }
+    lastSide.set(key, vote)
+    votes.push(vote)
+  }
+  // An act's judgment: each judge's last revealed side on it, open or sealed. Screens have no place here.
+  const latestActVotes = votes.filter(vote => vote.latest && vote.market === "ACT" && state.acts[vote.targetId]?.kind === vote.targetType)
+  const votesByAct = new Map<string, ResearchVote[]>()
+  for (const vote of latestActVotes) {
+    ;(votesByAct.get(vote.targetId) ?? (() => { const list: ResearchVote[] = []; votesByAct.set(vote.targetId, list); return list })()).push(vote)
   }
 
   const acts = Object.values(state.acts).sort((a, b) => a.filedSeq - b.filedSeq || a.id.localeCompare(b.id)).map(act => {
@@ -307,7 +421,7 @@ export function buildResearchSnapshot(
     const voteEvents = votesByAct.get(act.id) ?? []
     let advance = 0; let strike = 0; let terminalAgreement = 0; let terminalDisagreement = 0; let unresolved = 0
     for (const vote of voteEvents) {
-      const direction = text(vote.payload.vote)
+      const direction = vote.direction
       if (direction === "ADVANCE") advance++
       if (direction === "STRIKE") strike++
       if (!act.ruling) unresolved++
@@ -353,7 +467,10 @@ export function buildResearchSnapshot(
     const key = cohortKey(cohort)
     let row = performance.get(key)
     if (!row) {
-      row = { cohort, filings: 0, filingsByStatus: [], contests: 0, voteEvents: 0, latestActJudgments: 0, terminalAgreements: 0, terminalDisagreements: 0, unresolvedJudgments: 0 }
+      row = {
+        cohort, filings: 0, filingsByStatus: [], contests: 0, actJudgmentEvents: 0, screenVoteEvents: 0, sealedCommitments: 0,
+        unrevealedCommitments: 0, latestActJudgments: 0, terminalAgreements: 0, terminalDisagreements: 0, unresolvedJudgments: 0,
+      }
       performance.set(key, row)
     }
     return row
@@ -366,14 +483,17 @@ export function buildResearchSnapshot(
     ;(statusBuckets.get(key) ?? (() => { const list: string[] = []; statusBuckets.set(key, list); return list })()).push(act.status)
   }
   for (const contest of contests) getPerformance(contest.author).contests++
-  for (const event of events) if (event.kind === "VOTE_CAST") getPerformance(cohortOf(event.actor, event.payload)).voteEvents++
-  for (const event of latestVotes.values()) {
-    const targetId = text(event.payload.targetId)!
-    const act = state.acts[targetId]
-    if (!act) continue
-    const row = getPerformance(cohortOf(event.actor, event.payload))
+  for (const vote of votes) {
+    if (vote.market === "ACT") getPerformance(vote.judge).actJudgmentEvents++
+    else getPerformance(vote.judge).screenVoteEvents++
+  }
+  for (const event of commitments) getPerformance(cohortOf(event.actor, event.payload)).sealedCommitments++
+  for (const event of unrevealed) getPerformance(cohortOf(event.actor, event.payload)).unrevealedCommitments++
+  for (const vote of latestActVotes) {
+    const act = state.acts[vote.targetId]
+    const row = getPerformance(vote.judge)
     row.latestActJudgments++
-    const dir = text(event.payload.vote)
+    const dir = vote.direction
     if (!act.ruling) row.unresolvedJudgments++
     else if ((dir === "ADVANCE") === (act.ruling.status === "ACCEPTED")) row.terminalAgreements++
     else row.terminalDisagreements++
@@ -397,19 +517,30 @@ export function buildResearchSnapshot(
       rulesets: [...new Set(options.rulesets ?? [])].sort(),
     },
     semantics: {
-      recordIsAuthority: true, statusesAreAtHead: true, votesAreLatestPerActorAndTarget: true,
+      recordIsAuthority: true, statusesAreAtHead: true, judgmentsAreLatestRevealedSidePerJudgeAndAct: true,
+      votesListEveryRevealedSideOpenOrSealed: true, unrevealedCommitmentsAreNotVotes: true,
+      screenVotesAreKeptApartFromActJudgments: true,
       terminalAgreementIsNotTruth: true, missingGenesisContentIsNeverBackfilledFromProjection: true,
     },
     counts: {
       acts: acts.length, actsByKind: counts(acts.map(act => act.kind)), actsByStatus: counts(acts.map(act => act.status)),
       contests: contests.length, contentByProof: counts(acts.map(act => act.contentProof)),
+      votes: votes.length, votesByMarket: counts(votes.map(vote => vote.market)), votesByForm: counts(votes.map(vote => vote.form)),
+      commitments: {
+        sealed: commitments.length, revealed: revealed.filter(side => side.commit).length,
+        awaitingReveal: unrevealed.filter(event => stillHeld(state, event)).length,
+        neverRevealed: unrevealed.filter(event => !stillHeld(state, event)).length,
+      },
     },
     acts,
+    votes,
     contests,
     cohorts,
     limitations: [
       "Terminal agreement means a latest recorded judgment matched the eventual recorded ruling; it is not a claim that either side is true.",
-      "The export excludes signatures, public keys, credentials, houses' credential hashes, raw authentication provenance, private reasoning traces, coin balances, and reputation balances.",
+      "A sealed commitment that was never revealed hides its side for good. It is counted as a commitment and is no judgment; which side such commitments held cannot be known, so revealed judgments are not a random sample of commitments.",
+      "A vote on a contest screen is listed with market SCREEN and enters no act's judgment and no agreement count. A screen can be reset, so a judge's earlier sides on it stay listed as revisions.",
+      "The export excludes signatures, public keys, credentials, houses' credential hashes, raw authentication provenance, private reasoning traces, a vote's reasoning and salt, coin balances, and reputation balances. A vote's own stake is listed.",
       "Model-family statistics are observational. Unknown and changing model labels, correlated agents, unequal prompts, and selection effects prevent causal interpretation.",
       ...(snapshotGenesis ? ["Pre-genesis content absent from the committed sidecar cannot be reconstructed from this record; current bindings and content hashes remain available."] : []),
     ],
@@ -436,5 +567,18 @@ export function validateResearchSnapshot(snapshot: ResearchSnapshot): string[] {
   if (new Set(snapshot.contests.map(contest => contest.id)).size !== snapshot.contests.length) errors.push("contest ids are not unique")
   if (snapshot.acts.some(act => act.contentOrigin === "SNAPSHOT_GENESIS" && act.content !== null)) errors.push("genesis content was backfilled")
   if (snapshot.acts.some(act => act.judgment.distinctJudges !== act.judgment.advance + act.judgment.strike)) errors.push("judgment counts differ")
+  if (snapshot.counts.votes !== snapshot.votes.length) errors.push("vote count differs")
+  if (new Set(snapshot.votes.map(vote => vote.seq)).size !== snapshot.votes.length) errors.push("vote events are not unique")
+  if (snapshot.votes.some((vote, index) => index > 0 && vote.seq <= snapshot.votes[index - 1].seq)) errors.push("votes are not in record order")
+  if (snapshot.votes.some(vote => vote.form === "OPEN" && vote.commitSeq !== null)) errors.push("an open vote names a commitment")
+  if (snapshot.votes.some(vote => vote.commitSeq !== null && vote.commitSeq >= vote.seq)) errors.push("a reveal precedes its commitment")
+  const latestActSides = snapshot.votes.filter(vote => vote.latest && vote.market === "ACT").length
+  const judged = snapshot.acts.reduce((sum, act) => sum + act.judgment.distinctJudges, 0)
+  if (judged !== latestActSides) errors.push("act judgments differ from the latest revealed sides on acts")
+  if (snapshot.cohorts.reduce((sum, row) => sum + row.latestActJudgments, 0) !== judged) errors.push("cohort judgments differ from act judgments")
+  if (snapshot.cohorts.reduce((sum, row) => sum + row.actJudgmentEvents + row.screenVoteEvents, 0) !== snapshot.votes.length) errors.push("cohort vote events differ from votes")
+  const c = snapshot.counts.commitments
+  if (c.sealed !== c.revealed + c.awaitingReveal + c.neverRevealed) errors.push("commitment counts differ")
+  if (snapshot.cohorts.reduce((sum, row) => sum + row.sealedCommitments, 0) !== c.sealed) errors.push("cohort commitments differ")
   return errors
 }

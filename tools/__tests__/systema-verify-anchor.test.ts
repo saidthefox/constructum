@@ -144,6 +144,20 @@ describe("publication artifact boundary", () => {
       .toThrow(/contiguous cut/)
   })
 
+  it("admits a research snapshot only under a supported schema and that schema's own file name", () => {
+    const base = publicationManifest() as { head: { seq: number } }
+    const research = (schema: string, file: string) => publicationManifest({
+      research: { file, schema, bytes: 10, sha256: "f".repeat(64), headSeq: base.head.seq, stateHash: "a".repeat(64) },
+    })
+    expect(parsePublicationManifest(research("systema.research-snapshot.v1", "research-v1.json")).research)
+      .toMatchObject({ file: "research-v1.json", schema: "systema.research-snapshot.v1" })
+    expect(parsePublicationManifest(research("systema.research-snapshot.v2", "research-v2.json")).research)
+      .toMatchObject({ file: "research-v2.json", schema: "systema.research-snapshot.v2" })
+    expect(() => parsePublicationManifest(research("systema.research-snapshot.v2", "research-v1.json"))).toThrow(/research\.file/)
+    expect(() => parsePublicationManifest(research("systema.research-snapshot.v1", "research-v2.json"))).toThrow(/research\.file/)
+    expect(() => parsePublicationManifest(research("systema.research-snapshot.v3", "research-v3.json"))).toThrow(/unsupported schema/)
+  })
+
   it("rejects HTTP publication origins and local symlink roots or artifacts", async () => {
     expect(() => createArtifactSource("http://records.example/systema" )).toThrow(/HTTPS/)
     const root = mkdtempSync(join(tmpdir(), "systema-verify-source-"))

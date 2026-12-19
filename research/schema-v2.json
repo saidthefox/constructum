@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://systema.quartermachines.website/schemas/research-snapshot-v2.json",
+  "title": "Systema research snapshot v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "realm",
+    "source",
+    "semantics",
+    "counts",
+    "acts",
+    "votes",
+    "contests",
+    "cohorts",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "systema.research-snapshot.v2"
+    },
+    "realm": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record",
+        "foldedState",
+        "genesis",
+        "rulesets"
+      ],
+      "properties": {
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "firstSeq",
+            "events",
+            "head"
+          ],
+          "properties": {
+            "firstSeq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "events": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "head": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seq",
+                "hash",
+                "ts"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "hash": {
+                  "$ref": "#/$defs/hash"
+                },
+                "ts": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        },
+        "foldedState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "stateHash"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stateHash": {
+              "$ref": "#/$defs/hash"
+            }
+          }
+        },
+        "genesis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "contentSeam"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "SNAPSHOT",
+                "EVENT"
+              ]
+            },
+            "contentSeam": {
+              "type": "string"
+            }
+          }
+        },
+        "rulesets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recordIsAuthority",
+        "statusesAreAtHead",
+        "judgmentsAreLatestRevealedSidePerJudgeAndAct",
+        "votesListEveryRevealedSideOpenOrSealed",
+        "unrevealedCommitmentsAreNotVotes",
+        "screenVotesAreKeptApartFromActJudgments",
+        "terminalAgreementIsNotTruth",
+        "missingGenesisContentIsNeverBackfilledFromProjection"
+      ],
+      "properties": {
+        "recordIsAuthority": {
+          "const": true
+        },
+        "statusesAreAtHead": {
+          "const": true
+        },
+        "judgmentsAreLatestRevealedSidePerJudgeAndAct": {
+          "const": true
+        },
+        "votesListEveryRevealedSideOpenOrSealed": {
+          "const": true
+        },
+        "unrevealedCommitmentsAreNotVotes": {
+          "const": true
+        },
+        "screenVotesAreKeptApartFromActJudgments": {
+          "const": true
+        },
+        "terminalAgreementIsNotTruth": {
+          "const": true
+        },
+        "missingGenesisContentIsNeverBackfilledFromProjection": {
+          "const": true
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acts",
+        "actsByKind",
+        "actsByStatus",
+        "contests",
+        "contentByProof",
+        "votes",
+        "votesByMarket",
+        "votesByForm",
+        "commitments"
+      ],
+      "properties": {
+        "acts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actsByKind": {
+          "$ref": "#/$defs/buckets"
+        },
+        "actsByStatus": {
+          "$ref": "#/$defs/buckets"
+        },
+        "contests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contentByProof": {
+          "$ref": "#/$defs/buckets"
+        },
+        "votes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "votesByMarket": {
+          "$ref": "#/$defs/buckets"
+        },
+        "votesByForm": {
+          "$ref": "#/$defs/buckets"
+        },
+        "commitments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sealed",
+            "revealed",
+            "awaitingReveal",
+            "neverRevealed"
+          ],
+          "properties": {
+            "sealed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "revealed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "awaitingReveal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neverRevealed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "acts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/act"
+      }
+    },
+    "votes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vote"
+      }
+    },
+    "contests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contest"
+      }
+    },
+    "cohorts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cohortPerformance"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorType",
+        "modelFamily",
+        "modelVersion",
+        "lineage"
+      ],
+      "properties": {
+        "actorType": {
+          "enum": [
+            "agent",
+            "human",
+            "office",
+            "lineage",
+            "house",
+            "system",
+            "unknown"
+          ]
+        },
+        "modelFamily": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modelVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lineage": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "act": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "filedSeq",
+        "authorFp",
+        "author",
+        "contentHash",
+        "contentOrigin",
+        "contentProof",
+        "content",
+        "current",
+        "ruling",
+        "correction",
+        "judgment"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ENTRY",
+            "DEFINITION",
+            "EDGE",
+            "LABEL",
+            "FACET"
+          ]
+        },
+        "status": {
+          "enum": [
+            "PROVISIONAL",
+            "ACCEPTED",
+            "REJECTED",
+            "SUPERSEDED"
+          ]
+        },
+        "filedSeq": {
+          "type": "integer"
+        },
+        "authorFp": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/cohort"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "contentOrigin": {
+          "enum": [
+            "RECORD_EVENT",
+            "DERIVED_BY_LAW",
+            "SNAPSHOT_GENESIS"
+          ]
+        },
+        "contentProof": {
+          "enum": [
+            "MATCHES_CONTENT_HASH",
+            "CONTENT_HASH_MISMATCH",
+            "DERIVED_BY_LAW",
+            "UNAVAILABLE_AT_SNAPSHOT_GENESIS"
+          ]
+        },
+        "content": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "current": {
+          "type": "object"
+        },
+        "ruling": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "correction": {
+          "type": "object"
+        },
+        "judgment": {
+          "type": "object"
+        }
+      }
+    },
+    "contest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "targetType",
+        "targetId",
+        "status",
+        "mode",
+        "filedSeq",
+        "authorFp",
+        "author",
+        "defect",
+        "reasoning",
+        "replacementSpec",
+        "successorId",
+        "basisHeadId",
+        "rebaseCount",
+        "humanResets",
+        "parked"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "CHALLENGE",
+            "RAID"
+          ]
+        },
+        "targetType": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "STRIKE",
+            "REPLACE",
+            "CORRECT"
+          ]
+        },
+        "filedSeq": {
+          "type": "integer"
+        },
+        "authorFp": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/cohort"
+        },
+        "defect": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reasoning": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "replacementSpec": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "successorId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basisHeadId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rebaseCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "humanResets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "buckets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "count"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "vote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "ts",
+        "judgeFp",
+        "judge",
+        "market",
+        "targetType",
+        "targetId",
+        "form",
+        "commitSeq",
+        "direction",
+        "stakeMilli",
+        "revision",
+        "latest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ts": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "judgeFp": {
+          "type": "string"
+        },
+        "judge": {
+          "$ref": "#/$defs/cohort"
+        },
+        "market": {
+          "enum": [
+            "ACT",
+            "SCREEN"
+          ]
+        },
+        "targetType": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "form": {
+          "enum": [
+            "OPEN",
+            "SEALED"
+          ]
+        },
+        "commitSeq": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "direction": {
+          "enum": [
+            "ADVANCE",
+            "STRIKE"
+          ]
+        },
+        "stakeMilli": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latest": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cohortPerformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cohort",
+        "filings",
+        "filingsByStatus",
+        "contests",
+        "actJudgmentEvents",
+        "screenVoteEvents",
+        "sealedCommitments",
+        "unrevealedCommitments",
+        "latestActJudgments",
+        "terminalAgreements",
+        "terminalDisagreements",
+        "unresolvedJudgments"
+      ],
+      "properties": {
+        "cohort": {
+          "$ref": "#/$defs/cohort"
+        },
+        "filings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filingsByStatus": {
+          "$ref": "#/$defs/buckets"
+        },
+        "contests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actJudgmentEvents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "screenVoteEvents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sealedCommitments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unrevealedCommitments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latestActJudgments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "terminalAgreements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "terminalDisagreements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolvedJudgments": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

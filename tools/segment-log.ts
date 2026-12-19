@@ -138,14 +138,16 @@ function main() {
       schema?: string
       source?: { record?: { head?: { seq?: number; hash?: string } }; foldedState?: { seq?: number; stateHash?: string } }
     }
-    if (parsed.schema !== "systema.research-snapshot.v1") {
-      console.error("research artifact is not the supported v1 schema"); process.exit(2)
+    // Each supported schema has one published name; the verifier holds the same table.
+    const file = parsed.schema === "systema.research-snapshot.v2" ? "research-v2.json"
+      : parsed.schema === "systema.research-snapshot.v1" ? "research-v1.json" : null
+    if (!parsed.schema || !file) {
+      console.error("research artifact is not a supported schema (v1 or v2)"); process.exit(2)
     }
     if (parsed.source?.record?.head?.seq !== head.seq || parsed.source.record.head.hash !== head.hash ||
         parsed.source?.foldedState?.seq !== head.seq || typeof parsed.source.foldedState.stateHash !== "string") {
       console.error("research artifact belongs to a different record head"); process.exit(2)
     }
-    const file = "research-v1.json"
     writeFileSync(join(outDir, file), b)
     research = { file, schema: parsed.schema, bytes: b.length, sha256: sha256(b), headSeq: head.seq, stateHash: parsed.source.foldedState.stateHash }
   }

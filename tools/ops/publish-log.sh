@@ -162,12 +162,12 @@ for K in "${KINGDOMS[@]}"; do
     # been reviewed. Export performs its own retained-law replay before the independently verified
     # public package is built below. The repeated proof is intentional: package verification does
     # not recompute the derived snapshot contents.
-    if ! "$ROOT/node_modules/.bin/tsx" tools/export-research-snapshot.ts "$SRC" "$TMP/research-v1.json" --realm staging >/dev/null 2>&1; then
+    if ! "$ROOT/node_modules/.bin/tsx" tools/export-research-snapshot.ts "$SRC" "$TMP/research-v2.json" --realm staging >/dev/null 2>&1; then
       say "publish FAILED for staging: research export errored — nothing swapped"
       failed=$((failed + 1))
       continue
     fi
-    RESEARCH_ARGS=(--research "$TMP/research-v1.json")
+    RESEARCH_ARGS=(--research "$TMP/research-v2.json")
   fi
   if ! "$ROOT/node_modules/.bin/tsx" tools/segment-log.ts "$SRC" "$TMP" "${BEDROCK_ARGS[@]}" "${RESEARCH_ARGS[@]}" >/dev/null 2>&1; then
     say "publish FAILED for $K: segment-log errored — nothing swapped"

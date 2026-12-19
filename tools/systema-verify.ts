@@ -1022,8 +1022,11 @@ export function parsePublicationManifest(value: unknown): Manifest {
   if (raw.research !== null && raw.research !== undefined) {
     const entry = object(raw.research, "manifest.research")
     exactKeys(entry, ["file", "schema", "bytes", "sha256", "headSeq", "stateHash"], "manifest.research")
-    const common = artifactEntry(entry, "manifest.research", "research-v1.json")
-    if (entry.schema !== "systema.research-snapshot.v1") throw new Error("manifest.research has an unsupported schema")
+    // Each supported schema has one published name (the second schema added 2026-12-19; the first still verifies).
+    const expectedFile = entry.schema === "systema.research-snapshot.v2" ? "research-v2.json"
+      : entry.schema === "systema.research-snapshot.v1" ? "research-v1.json" : null
+    if (typeof entry.schema !== "string" || !expectedFile) throw new Error("manifest.research has an unsupported schema")
+    const common = artifactEntry(entry, "manifest.research", expectedFile)
     research = {
       ...common,
       schema: entry.schema,
@@ -1479,7 +1482,7 @@ export async function main(args = process.argv.slice(2)): Promise<never> {
       source?: { record?: { head?: { seq?: number; hash?: string } }; foldedState?: { seq?: number; stateHash?: string } }
     }
     if (b.length !== manifest.research.bytes || sha256(b) !== manifest.research.sha256) { bad("research snapshot does not match its manifest bytes and hash"); failures++ }
-    else if (parsed.schema !== "systema.research-snapshot.v1" || parsed.schema !== manifest.research.schema) {
+    else if (parsed.schema !== manifest.research.schema) { // the manifest parser admitted only a supported schema
       bad("research snapshot schema does not match its manifest entry"); failures++
     } else if (parsed.source?.record?.head?.seq !== manifest.head.seq || parsed.source.record.head.hash !== manifest.head.hash ||
                parsed.source?.foldedState?.seq !== manifest.head.seq || parsed.source.foldedState.stateHash !== manifest.research.stateHash) {
